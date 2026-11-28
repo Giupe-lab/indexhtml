@@ -81,6 +81,12 @@ function authGate(){
  $('#auth-reset').onclick=async()=>{const email=$('#auth-email').value.trim();if(!email){$('#auth-error').textContent='Inserisci prima la tua email.';return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('?')[0]});$('#auth-error').textContent=error?error.message:'Se l’account esiste, riceverai un link per reimpostare la password.';};
  $('#auth-form').onsubmit=async e=>{e.preventDefault();const button=$('#auth-submit');button.disabled=true;button.textContent='Attendere…';$('#auth-error').textContent='';try{const email=$('#auth-email').value.trim(),password=$('#auth-password').value;if(mode==='signup'){const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.href}});if(error)throw error;if(!data.session){$('#auth-error').textContent='Account creato. Controlla la casella email, conferma l’indirizzo e poi accedi.';button.disabled=false;button.textContent='Crea account';return;}}else{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;}await boot();}catch(err){$('#auth-error').textContent=err.message||'Accesso non riuscito.';}finally{button.disabled=false;button.textContent=mode==='signup'?'Crea account':'Accedi';}};
 }
+function showPasswordRecovery(){
+ if(!$('#auth-overlay'))authGate();
+ const overlay=$('#auth-overlay');
+ overlay.innerHTML='<div class="auth-card"><h1>ORVEX<span style="color:#8198ff">.</span></h1><p>Imposta una nuova password per il tuo account.</p><form id="recovery-form"><label>Nuova password</label><input id="new-password" type="password" minlength="10" autocomplete="new-password" required><label>Conferma password</label><input id="confirm-password" type="password" minlength="10" autocomplete="new-password" required><button class="btn primary" type="submit">Aggiorna password</button></form><div class="error" id="recovery-error"></div></div>';
+ $('#recovery-form').onsubmit=async e=>{e.preventDefault();const password=$('#new-password').value;if(password!==$('#confirm-password').value){$('#recovery-error').textContent='Le password non coincidono.';return;}const button=e.currentTarget.querySelector('button');button.disabled=true;try{const {error}=await db.auth.updateUser({password});if(error)throw error;history.replaceState({},'',location.pathname);toast('Password aggiornata.');await boot();}catch(err){$('#recovery-error').textContent=err.message;button.disabled=false;}};
+}
 async function boot(){
  const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;user=session?.user||null;
  if(!user){if(!$('#auth-overlay'))authGate();return;}
@@ -313,6 +319,6 @@ async function renderOverview(){
  if(errs.length)host.insertAdjacentHTML('beforeend','<div class="orvempty" style="margin-top:14px">Alcuni indicatori non sono visibili con il tuo ruolo o non sono ancora disponibili. I permessi del database restano attivi.</div>');
 }
 async function init(){
- try{await boot();}catch(e){if($('#auth-error'))$('#auth-error').textContent=e.message;else toast(e.message||'Errore inizializzazione ORVEX.');}
+ try{if(location.hash.includes('type=recovery'))showPasswordRecovery();else await boot();}catch(e){if($('#auth-error'))$('#auth-error').textContent=e.message;else toast(e.message||'Errore inizializzazione ORVEX.');}
 }
 init();
