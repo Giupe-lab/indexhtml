@@ -1,0 +1,85 @@
+# ORVEX ERP — QA and release checklist
+
+This checklist is the required manual acceptance suite before external customer onboarding. The current Supabase project has an empty data set, so these flows still need to be executed with real authenticated test users.
+
+## 1. Authentication and workspace setup
+
+- [ ] Register a new account and complete email confirmation.
+- [ ] Sign in, create a workspace, and verify that the default warehouse and company settings are created.
+- [ ] Sign out and sign back in.
+- [ ] Request a password reset, follow the email link, and set a new password.
+- [ ] Create a second workspace and switch between workspaces.
+- [ ] Verify that a user with no membership cannot read workspace data.
+
+## 2. CRM, quotes and sales orders
+
+- [ ] Create a customer and an opportunity.
+- [ ] Create a quote and add at least two quote lines with different tax rates.
+- [ ] Verify that subtotal, tax and total recalculate when lines are added, edited, moved or deleted.
+- [ ] Mark the quote accepted and convert it into a sales order.
+- [ ] Verify that the order contains the copied detail lines and that the same quote cannot be converted twice.
+- [ ] Confirm the order; verify that its detail lines are now locked.
+- [ ] Fulfil the order from a warehouse and verify that product stock decreases atomically.
+- [ ] Verify that a draft income entry is created and that a second fulfilment attempt is rejected.
+
+## 3. Procurement and inventory
+
+- [ ] Create a supplier, product and purchase order.
+- [ ] Add purchase order lines and verify calculated totals.
+- [ ] Submit the purchase order and verify that its lines become locked.
+- [ ] Receive part of an order; verify warehouse stock and partially-received status.
+- [ ] Receive the remaining quantity; verify received status.
+- [ ] Attempt to receive more than the outstanding quantity and verify rejection.
+- [ ] Attempt to issue more stock than available and verify rejection.
+- [ ] Verify that direct writes to stock balances and stock movements are denied.
+
+## 4. Invoices and payments
+
+- [ ] Generate an operational invoice from a fulfilled sales order.
+- [ ] Verify copied invoice lines and totals.
+- [ ] Issue the invoice as a Finance user.
+- [ ] Record a partial payment and verify the outstanding balance and partially-paid status.
+- [ ] Record the final payment and verify paid status and a posted income movement.
+- [ ] Verify that invoice lines and payment records cannot be directly changed or deleted.
+- [ ] Verify that sales users cannot issue invoices or record payments.
+
+**Legal boundary:** invoice workflows are operational records only. Do not treat them as Italian electronic invoices or statutory accounting documents until SDI/XML, numbering, retention and tax compliance are separately implemented and reviewed.
+
+## 5. Approvals, documents and notifications
+
+- [ ] Submit an approval request and approve it as an authorized manager.
+- [ ] Repeat with a rejected request and a decision note.
+- [ ] Verify that the requester receives a notification.
+- [ ] Upload a supported file, download it through a signed URL and verify that the bucket is private.
+- [ ] Verify that a user from another organization cannot read the document or object path.
+
+## 6. Members and authorization
+
+- [ ] Invite a new email address and verify the invitation link expires after seven days.
+- [ ] Attempt to accept the invite using a different email and verify rejection.
+- [ ] Accept using the invited email and verify the assigned role.
+- [ ] Verify that an admin cannot grant admin/owner privileges or remove another admin/owner.
+- [ ] Verify that the last owner cannot be demoted or removed.
+- [ ] Test every role against the expected navigation and database permissions.
+- [ ] Attempt cross-tenant reads, inserts, updates and deletes using IDs from a different organization; every attempt must fail or return no rows.
+
+## 7. Data integrity and resilience
+
+- [ ] Attempt to change order, purchase-order and approval statuses directly through the Data API; verify the database rejects invalid transitions.
+- [ ] Attempt to delete posted finance movements, fulfilled orders and received purchase orders; verify rejection.
+- [ ] Verify audit entries for create/update/delete actions.
+- [ ] Test concurrent stock issues against the same balance.
+- [ ] Test empty, oversized and invalid form values.
+- [ ] Test network interruption during each multi-step RPC and verify transaction rollback.
+- [ ] Test on current Chrome, Edge, Firefox and Safari, desktop and mobile widths.
+- [ ] Verify keyboard navigation, labels, focus states, contrast and screen-reader semantics.
+
+## 8. Operational launch gates
+
+- [ ] Configure production email delivery and verify all Auth redirect URLs, including invitation links and recovery links.
+- [ ] Configure backups and complete a restore drill.
+- [ ] Configure monitoring, alerting, error tracking and incident response.
+- [ ] Complete GDPR/legal review and customer-facing documentation.
+- [ ] Complete independent security review and penetration test.
+- [ ] Decide hosting/domain, release and rollback procedures.
+- [ ] Complete billing/licensing and customer support setup.
