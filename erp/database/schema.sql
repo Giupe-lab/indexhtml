@@ -1,5 +1,6 @@
--- ORVEX ERP initial multi-tenant schema draft
--- Review and apply only after selecting/creating a dedicated Supabase project.
+-- Historical bootstrap reference for the original ORVEX schema; this is not the complete current schema.
+-- For a fresh project, apply the timestamped SQL files in database/migrations/ in order.
+-- Do not run this file in addition to the first timestamped migration.
 create extension if not exists pgcrypto;
 
 create table if not exists public.organizations (
