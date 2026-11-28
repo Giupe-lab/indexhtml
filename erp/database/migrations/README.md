@@ -27,5 +27,9 @@ Apply them in ascending timestamp order to reproduce the current database from a
 10. `20261128170549_approval_decisions_and_audit_coverage.sql`
 11. `20261128170607_purchase_order_receiving_workflow.sql`
 12. `20261128170639_same_tenant_hr_and_task_assignments.sql`
+13. `20261128170842_sales_invoicing_and_payment_tracking.sql`
+14. `20261128170855_lock_invoice_lifecycle_and_payments.sql`
+15. `20261128171004_workspace_member_role_administration.sql`
+16. `20261128171046_invoice_policy_and_index_cleanup.sql`
 
 The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
