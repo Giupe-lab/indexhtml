@@ -27,10 +27,10 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 
 ## Important business workflows
 
-- A quote can be converted into a sales order only after it is marked accepted.
+- A quote can be converted into a sales order only after it is marked accepted; sales and purchase order status changes use validated database workflows rather than direct status edits.
 - Quote, sales-order and purchase-order totals are recalculated from their detail lines.
 - Sales-order fulfilment checks stock, posts warehouse issues, marks the order fulfilled and creates a draft income transaction for follow-up by Finance.
-- Purchase-order receiving validates remaining quantities, posts warehouse receipts and updates the received/partially-received status.
+- Purchase-order receiving validates remaining quantities, posts warehouse receipts and updates the received/partially-received status. Submitted order lines are locked.
 - Fulfilled sales orders can generate operational invoice drafts; finance users can issue them and record partial/full payments. Payment records update the invoice balance and create posted income movements.
 - Stock balances cannot be edited directly by the browser; stock changes go through a validated database function and are recorded in the stock ledger.
 - Invitation links expire after seven days and can only be accepted by an account using the invited email address.
