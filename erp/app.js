@@ -301,13 +301,14 @@ async function renderOverview(){
  const results=await Promise.all(['customers','deals','finance_transactions','products','projects','project_tasks','sales_orders','purchase_orders'].map(t=>safeRows(t)));
  const get=i=>results[i].rows||[], errs=results.filter(x=>x.error).map(x=>x.error);
  const cs=get(0),deals=get(1),tx=get(2),products=get(3),projects=get(4),tasks=get(5),orders=get(6),purchases=get(7);
+ const financeUnavailable=!!results[2].error;
  const income=tx.filter(x=>x.kind==='income'&&x.status==='posted').reduce((a,x)=>a+Number(x.amount),0);
  const expense=tx.filter(x=>x.kind==='expense'&&x.status==='posted').reduce((a,x)=>a+Number(x.amount),0);
  const openDeals=deals.filter(x=>!['won','lost'].includes(x.stage)).reduce((a,x)=>a+Number(x.amount||0),0);
  const outstanding=orders.filter(x=>!['fulfilled','cancelled'].includes(x.status)).length;
  const cards=[
-  ['Entrate registrate',money(income),'Movimenti contabilizzati nel registro operativo','↗'],
-  ['Uscite registrate',money(expense),'Costi registrati nel workspace','↘'],
+  ['Entrate registrate',financeUnavailable?'—':money(income),'Movimenti contabilizzati nel registro operativo','↗'],
+  ['Uscite registrate',financeUnavailable?'—':money(expense),'Costi registrati nel workspace','↘'],
   ['Pipeline commerciale',money(openDeals),'Valore delle opportunità aperte','♧'],
   ['Clienti attivi',cs.filter(x=>x.status==='active').length,'Anagrafiche clienti attive','♙']
  ];
