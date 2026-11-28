@@ -1,32 +1,73 @@
 # ORVEX ERP — Enterprise Management Platform
 
-ORVEX is a multi-tenant ERP showcase product in the Nexora portfolio.
+ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant web application: every company works in its own workspace, and database access is scoped to the authenticated organization.
 
-## Live application
-- Responsive enterprise dashboard with the approved dark navy / indigo / green visual system.
-- Supabase Auth email/password sign-up and sign-in.
-- First-login organization creation with owner membership.
-- Live CRUD modules: CRM customers and opportunities, finance transactions, inventory products, projects and project tasks.
-- Overview KPIs and analytics are calculated from the signed-in organization's records.
-- Organization-scoped Row Level Security on all tenant data tables.
+## Application
 
-## Architecture
-- `index.html`: application shell and design system.
-- `app.js`: browser application, Supabase client, authentication and module workflows.
-- `database/schema.sql`: complete initial schema for a fresh ORVEX database.
-- `database/migrations/20261128_tenant_hardening.sql`: security and onboarding changes applied to the ORVEX Supabase project.
+- Production-facing URL: https://giupe-lab.github.io/indexhtml/erp/
+- Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
+- Backend: dedicated Supabase project `gumdmiqarhbcsjqhimei`, region EU West (Ireland).
+- Client dependency: Supabase JS `2.49.1`, pinned in `app.js`.
+- Only the public publishable key is present in the browser. The service-role key is not used by the frontend.
 
-## Backend
-Dedicated Supabase project: `gumdmiqarhbcsjqhimei` (EU West, Ireland).
-Only the public publishable key is used by the browser. The service-role key is never included in client code.
-All tenant tables have RLS enabled. The organization bootstrap function is SECURITY INVOKER and its inserts are constrained by RLS.
+## Modules implemented
 
-## Current scope and limitations
-- CRM, finance, inventory and project records support create, read, update and delete.
-- HR currently shows the signed-in workspace owner only; invitation and role administration are not yet enabled.
-- Finance is an operational transaction register, not certified accounting or electronic invoicing.
-- Authentication email confirmation and the production redirect allow-list must be configured for the published Pages URL before external onboarding.
-- This is an active product build, not yet certified for production use with sensitive company data. Before commercial launch, complete role-level authorization, invitations, audit logs, backups, validation, privacy/compliance review and end-to-end testing.
+| Area | Current capabilities |
+|---|---|
+| Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records; no seeded demo figures |
+| CRM & Sales | Customers, opportunities, quotes, quote lines, sales orders and order lines |
+| Procurement | Suppliers, purchase orders and purchase order lines |
+| Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
+| Projects | Projects and task records |
+| Finance | Operational income/expense register; sales fulfilment creates a draft income entry |
+| HR | Departments and employee records, with HR-only data visibility |
+| Documents | Private Supabase Storage bucket, upload, metadata and time-limited signed download |
+| Approvals | Approval requests, manager decisions and requester notifications |
+| Administration | Company profile, workspace members, expiring email-bound invitation links, notifications and audit history |
 
-## Development
-Open `index.html` through the published GitHub Pages URL. The Supabase client dependency is pinned to version 2.49.1.
+## Important business workflows
+
+- A quote can be converted into a sales order only after it is marked accepted.
+- Quote, sales-order and purchase-order totals are recalculated from their detail lines.
+- Sales-order fulfilment checks stock, posts warehouse issues, marks the order fulfilled and creates a draft income transaction for follow-up by Finance.
+- Purchase-order receiving validates remaining quantities, posts warehouse receipts and updates the received/partially-received status.
+- Stock balances cannot be edited directly by the browser; stock changes go through a validated database function and are recorded in the stock ledger.
+- Invitation links expire after seven days and can only be accepted by an account using the invited email address.
+
+## Security and data architecture
+
+- Row Level Security is enabled on all 27 public application tables.
+- Tenant relationships use organization-scoped foreign keys where applicable.
+- Sensitive HR, Finance, invitation and audit data have role-specific read/write policies.
+- Storage uses a private bucket with organization-folder authorization.
+- Privileged workflows are isolated in the non-exposed `private` schema; public RPC endpoints are SECURITY INVOKER wrappers.
+- Audit events are written by database triggers and are not directly editable from the client.
+- Supabase Security Advisor returned no security lints in the latest verification on 28 November 2026.
+
+## Repository layout
+
+- `index.html`: application shell and responsive design system.
+- `app.js`: authentication, navigation, CRUD interfaces and business workflows.
+- `database/schema.sql`: original bootstrap schema.
+- `database/migrations/`: versioned SQL migrations in the same order recorded by the live Supabase project.
+- `database/migrations/README.md`: migration and deployment notes.
+
+## Remaining work before commercial launch
+
+ORVEX has a much broader functional foundation now, but it is **not yet certified or ready for unrestricted production onboarding**. The following items require real-world validation and/or external configuration:
+
+1. End-to-end tests with at least two separate organizations and multiple user roles, including negative tests for cross-tenant access.
+2. Live sign-up, email confirmation, password recovery, invitation acceptance and SMTP delivery tests using real inboxes.
+3. Full browser testing on desktop/mobile, accessibility checks, pagination, loading states and robust error recovery.
+4. Dedicated invoice issuance and Italian electronic invoicing (SDI), tax/VAT rules, credit notes, payment reconciliation and accountant review. The Finance module is an operational register, not certified accounting software.
+5. Subscription plans, payment provider integration, licensing, onboarding and customer support operations.
+6. Backup/restore drills, retention policy, monitoring/alerting, incident response and operational ownership.
+7. GDPR/legal review: privacy notice, terms, data processing agreement, retention/deletion procedures, processor inventory and customer contracts.
+8. Security review of role matrix, MFA policy, invitation abuse controls, file scanning, audit retention and penetration testing.
+9. Production domain, SMTP provider, environment separation and documented release/rollback procedure.
+
+These are launch gates, not cosmetic improvements. Do not use the current build for sensitive production company records until the remaining validation and legal/security work has been completed.
+
+## Development notes
+
+Apply the SQL files in `database/migrations/` in timestamp order to a fresh Supabase project. Do not run them against an existing production database without first checking its migration history and taking a backup. Keep ORVEX changes inside `erp/`; the repository root also contains the separate My PnL project.
