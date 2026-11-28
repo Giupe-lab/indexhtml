@@ -39,3 +39,5 @@ Apply them in ascending timestamp order to reproduce the current database from a
 22. `20261128171455_guard_order_and_approval_status_transitions.sql`
 
 The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
+
+23. `20261128171633_enable_employee_approval_requests.sql`
