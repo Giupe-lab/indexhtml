@@ -53,6 +53,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - `database/schema.sql`: original bootstrap schema.
 - `database/migrations/`: versioned SQL migrations in the same order recorded by the live Supabase project.
 - `database/migrations/README.md`: migration and deployment notes.
+- `QA_CHECKLIST.md`: required end-to-end acceptance and release tests.
 
 ## Remaining work before commercial launch
 
