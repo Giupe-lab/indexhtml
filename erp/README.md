@@ -19,11 +19,11 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 | Procurement | Suppliers, purchase orders and purchase order lines |
 | Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
 | Projects | Projects and task records |
-| Finance | Operational income/expense register; sales fulfilment creates a draft income entry |
+| Finance | Operational income/expense register, invoice drafts/issue, payment tracking and reconciliation entries |
 | HR | Departments and employee records, with HR-only data visibility |
 | Documents | Private Supabase Storage bucket, upload, metadata and time-limited signed download |
 | Approvals | Approval requests, manager decisions and requester notifications |
-| Administration | Company profile, workspace members, expiring email-bound invitation links, notifications and audit history |
+| Administration | Company profile, multi-workspace switching, member role management, expiring email-bound invitation links, notifications and audit history |
 
 ## Important business workflows
 
@@ -31,6 +31,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - Quote, sales-order and purchase-order totals are recalculated from their detail lines.
 - Sales-order fulfilment checks stock, posts warehouse issues, marks the order fulfilled and creates a draft income transaction for follow-up by Finance.
 - Purchase-order receiving validates remaining quantities, posts warehouse receipts and updates the received/partially-received status.
+- Fulfilled sales orders can generate operational invoice drafts; finance users can issue them and record partial/full payments. Payment records update the invoice balance and create posted income movements.
 - Stock balances cannot be edited directly by the browser; stock changes go through a validated database function and are recorded in the stock ledger.
 - Invitation links expire after seven days and can only be accepted by an account using the invited email address.
 
@@ -59,7 +60,7 @@ ORVEX has a much broader functional foundation now, but it is **not yet certifie
 1. End-to-end tests with at least two separate organizations and multiple user roles, including negative tests for cross-tenant access.
 2. Live sign-up, email confirmation, password recovery, invitation acceptance and SMTP delivery tests using real inboxes.
 3. Full browser testing on desktop/mobile, accessibility checks, pagination, loading states and robust error recovery.
-4. Dedicated invoice issuance and Italian electronic invoicing (SDI), tax/VAT rules, credit notes, payment reconciliation and accountant review. The Finance module is an operational register, not certified accounting software.
+4. Italian electronic invoicing (SDI), XML generation/transmission, tax/VAT rules, credit notes, statutory numbering/retention and accountant review. The invoice area is an operational invoice/payment workflow, not certified accounting software.
 5. Subscription plans, payment provider integration, licensing, onboarding and customer support operations.
 6. Backup/restore drills, retention policy, monitoring/alerting, incident response and operational ownership.
 7. GDPR/legal review: privacy notice, terms, data processing agreement, retention/deletion procedures, processor inventory and customer contracts.
