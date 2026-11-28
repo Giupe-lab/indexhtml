@@ -15,6 +15,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 | Area | Current capabilities |
 |---|---|
 | Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records; no seeded demo figures |
+| Data tools | Search in the active module and safe CSV export of records visible to the current role |
 | CRM & Sales | Customers, opportunities, quotes, quote lines, sales orders and order lines |
 | Procurement | Suppliers, purchase orders and purchase order lines |
 | Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
@@ -61,7 +62,7 @@ ORVEX has a much broader functional foundation now, but it is **not yet certifie
 
 1. End-to-end tests with at least two separate organizations and multiple user roles, including negative tests for cross-tenant access.
 2. Live sign-up, email confirmation, password recovery, invitation acceptance and SMTP delivery tests using real inboxes.
-3. Full browser testing on desktop/mobile, accessibility checks, pagination, loading states and robust error recovery. Password reset and invite redirects still need live inbox verification.
+3. Full browser testing on desktop/mobile, accessibility checks, server-side pagination, loading states and robust error recovery. Password reset and invite redirects still need live inbox verification.
 4. Italian electronic invoicing (SDI), XML generation/transmission, tax/VAT rules, credit notes, statutory numbering/retention and accountant review. The invoice area is an operational invoice/payment workflow, not certified accounting software.
 5. Subscription plans, payment provider integration, licensing, onboarding and customer support operations.
 6. Backup/restore drills, retention policy, monitoring/alerting, incident response and operational ownership.
