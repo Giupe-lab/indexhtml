@@ -41,3 +41,5 @@ Apply them in ascending timestamp order to reproduce the current database from a
 The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
 
 23. `20261128171633_enable_employee_approval_requests.sql`
+
+24. `20261128171646_merge_approval_insert_policy.sql`
