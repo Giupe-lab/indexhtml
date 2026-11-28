@@ -1,0 +1,31 @@
+# ORVEX database migrations
+
+The numbered SQL files in this directory were captured from the applied migration history of Supabase project `gumdmiqarhbcsjqhimei` on 28 November 2026.
+
+Apply them in ascending timestamp order to reproduce the current database from a fresh project. The first file is the initial schema; subsequent files add enterprise modules, tenant/role security, private document storage, inventory and commercial workflows, approvals, and purchase receiving.
+
+## Rules
+
+- Never apply this directory blindly to an existing database. Compare its migration history first.
+- Back up the database before applying schema changes to a live environment.
+- Keep migrations additive and forward-only where possible; use a new migration to correct a prior migration.
+- Never put a Supabase service-role/secret key in frontend code or repository files.
+- Keep every exposed public table protected by RLS and explicitly review grants as well as policies.
+- Test role access and cross-tenant isolation after every authorization change.
+
+## Applied migration sequence
+
+1. `20261128121714_initial_erp_schema.sql`
+2. `20261128170154_enterprise_modules_and_tenant_security.sql`
+3. `20261128170218_tighten_role_access_and_indexes.sql`
+4. `20261128170231_workspace_provisioning_and_stock_posting.sql`
+5. `20261128170245_invitations_and_audit_trail.sql`
+6. `20261128170256_fix_invitation_crypto_schema.sql`
+7. `20261128170309_private_document_storage.sql`
+8. `20261128170514_inventory_ledger_and_sales_workflows.sql`
+9. `20261128170538_isolate_privileged_workflows.sql`
+10. `20261128170549_approval_decisions_and_audit_coverage.sql`
+11. `20261128170607_purchase_order_receiving_workflow.sql`
+12. `20261128170639_same_tenant_hr_and_task_assignments.sql`
+
+The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
