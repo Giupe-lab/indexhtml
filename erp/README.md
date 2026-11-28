@@ -34,10 +34,11 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - Fulfilled sales orders can generate operational invoice drafts; finance users can issue them and record partial/full payments. Payment records update the invoice balance and create posted income movements.
 - Stock balances cannot be edited directly by the browser; stock changes go through a validated database function and are recorded in the stock ledger.
 - Invitation links expire after seven days and can only be accepted by an account using the invited email address.
+- Owners/admins can switch workspaces and manage membership roles; the database prevents admins from promoting another admin and prevents removal of the final owner.
 
 ## Security and data architecture
 
-- Row Level Security is enabled on all 27 public application tables.
+- Row Level Security is enabled on all 30 public application tables.
 - Tenant relationships use organization-scoped foreign keys where applicable.
 - Sensitive HR, Finance, invitation and audit data have role-specific read/write policies.
 - Storage uses a private bucket with organization-folder authorization.
@@ -59,7 +60,7 @@ ORVEX has a much broader functional foundation now, but it is **not yet certifie
 
 1. End-to-end tests with at least two separate organizations and multiple user roles, including negative tests for cross-tenant access.
 2. Live sign-up, email confirmation, password recovery, invitation acceptance and SMTP delivery tests using real inboxes.
-3. Full browser testing on desktop/mobile, accessibility checks, pagination, loading states and robust error recovery.
+3. Full browser testing on desktop/mobile, accessibility checks, pagination, loading states and robust error recovery. Password reset and invite redirects still need live inbox verification.
 4. Italian electronic invoicing (SDI), XML generation/transmission, tax/VAT rules, credit notes, statutory numbering/retention and accountant review. The invoice area is an operational invoice/payment workflow, not certified accounting software.
 5. Subscription plans, payment provider integration, licensing, onboarding and customer support operations.
 6. Backup/restore drills, retention policy, monitoring/alerting, incident response and operational ownership.
