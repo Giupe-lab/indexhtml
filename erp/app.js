@@ -105,7 +105,7 @@ function launch(orgs=[]){
  document.body.classList.remove('orvex-lock');$('#auth-overlay')?.remove();
  $('#avatar').textContent=(user.email||'OR').slice(0,2).toUpperCase();
  const top=$('.topright');
- if(orgs.length>1&&!$('#org-switch')){const sw=document.createElement('select');sw.id='org-switch';sw.className='org-switch';sw.innerHTML=orgs.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===org.id?'selected':'')+'>'+esc(o.name)+'</option>').join('');top.insertBefore(sw,$('#avatar'));sw.onchange=()=>{org=orgs.find(o=>o.id===sw.value);role=memberships.find(m=>m.organization_id===org.id)?.role||'employee';$('#org-label').textContent=org.name;$('#role-label').textContent=labels[role]||role;navigate('overview');};}
+ if(orgs.length>1&&!$('#org-switch')){const sw=document.createElement('select');sw.id='org-switch';sw.className='org-switch';sw.innerHTML=orgs.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===org.id?'selected':'')+'>'+esc(o.name)+'</option>').join('');top.insertBefore(sw,$('#avatar'));sw.onchange=()=>{org=orgs.find(o=>o.id===sw.value);role=memberships.find(m=>m.organization_id===org.id)?.role||'employee';$('#org-label').textContent=org.name;$('#role-label').textContent=labels[role]||role;applyNavigationAccess();navigate('overview');};}
  if(!$('#org-label')){const tag=document.createElement('span');tag.id='org-label';tag.className='status';tag.textContent=org.name;top.insertBefore(tag,$('#avatar'));}
  const roleTag=document.createElement('span');roleTag.className='toolbar-note';roleTag.textContent=labels[role]||role;roleTag.id='role-label';top.insertBefore(roleTag,$('#avatar'));
  applyNavigationAccess();
