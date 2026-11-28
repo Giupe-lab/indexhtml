@@ -157,7 +157,7 @@ async function renderConfig(item,host){
  const order=item.order===undefined?'created_at':item.order;
  const rows=await fetchRows(item.table,order);
  const maps=await relationLabels(item);
- host.innerHTML='<div class="orvcard"><div class="orvhead"><div><h2>'+esc(item.title)+'</h2><p>Record del workspace · '+rows.length+' elementi</p></div><div class="orvhead-actions">'+(item.table==='documents'?'<button class="btn primary" data-upload>Carica documento</button>':'')+(item.table==='organization_invitations'?'<button class="btn primary" data-invite>＋ Invita membro</button>':'')+(item.table==='notifications'?'<button class="btn" data-mark-all>Segna tutte come lette</button>':'')+(!item.readOnly?'<button class="btn primary" data-new>＋ Nuovo</button>':'')+'</div></div><div data-grid></div></div>';
+ host.innerHTML='<div class="orvcard"><div class="orvhead"><div><h2>'+esc(item.title)+'</h2><p>Record del workspace · '+rows.length+' elementi</p></div><div class="orvhead-actions">'+(item.table==='documents'?'<button class="btn primary" data-upload>Carica documento</button>':'')+(item.table==='organization_invitations'?'<button class="btn primary" data-invite>＋ Invita membro</button>':'')+(item.table==='notifications'?'<button class="btn" data-mark-all>Segna tutte come lette</button>':'')+'<button class="btn" data-export>Esporta CSV</button>'+(!item.readOnly?'<button class="btn primary" data-new>＋ Nuovo</button>':'')+'</div></div><div data-grid></div></div>';
  const grid=$('[data-grid]',host);
  const draw=()=>{
   const list=rows.filter(r=>!filter||JSON.stringify(r).toLowerCase().includes(filter));
@@ -183,6 +183,15 @@ async function renderConfig(item,host){
  };
  draw();
  $('[data-new]',host)?.addEventListener('click',()=>openEditor(item,null,async()=>refresh(page)));
+ $('[data-export]',host)?.addEventListener('click',()=>{
+  const headers=item.cols.map(col=>Array.isArray(col)?col[1]:col.label);
+  const matrix=rows.map(row=>item.cols.map(col=>{const key=Array.isArray(col)?col[0]:col.key;let value=row[key];if(!Array.isArray(col)&&col.relation)value=maps[col.relation.table]?.[value]||value;return fmtCell(key,value);}));
+  const quote=value=>{let s=String(value??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const csv='\ufeff'+[headers,...matrix].map(line=>line.map(quote).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download=item.table+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ });
+
  $('[data-upload]',host)?.addEventListener('click',()=>uploadDocument());
  $('[data-invite]',host)?.addEventListener('click',()=>inviteMember());
  $('[data-mark-all]',host)?.addEventListener('click',async()=>{const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('organization_id',org.id).eq('user_id',user.id).is('read_at',null);if(error)toast(error.message);else{toast('Notifiche aggiornate.');refresh(page);}});
