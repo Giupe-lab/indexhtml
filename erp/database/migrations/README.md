@@ -33,5 +33,6 @@ Apply them in ascending timestamp order to reproduce the current database from a
 16. `20261128171046_invoice_policy_and_index_cleanup.sql`
 17. `20261128171207_harden_member_write_permissions.sql`
 18. `20261128171215_isolate_workspace_bootstrap_from_direct_dml.sql`
+19. `20261128171313_scope_invitation_creation_to_workspace.sql`
 
 The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
