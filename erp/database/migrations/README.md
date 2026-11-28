@@ -34,5 +34,8 @@ Apply them in ascending timestamp order to reproduce the current database from a
 17. `20261128171207_harden_member_write_permissions.sql`
 18. `20261128171215_isolate_workspace_bootstrap_from_direct_dml.sql`
 19. `20261128171313_scope_invitation_creation_to_workspace.sql`
+20. `20261128171348_recalculate_moved_document_lines.sql`
+21. `20261128171423_enforce_document_lifecycle_and_financial_integrity.sql`
+22. `20261128171455_guard_order_and_approval_status_transitions.sql`
 
 The authoritative applied state is the migration history in the dedicated Supabase project. If this repository and the hosted project ever disagree, stop and reconcile them before deploying.
