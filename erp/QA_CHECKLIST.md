@@ -9,6 +9,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Approval-request reads require active organization membership, including when the requester is reading their own request; migration is applied and guarded by CI.
 - [x] Anonymous and inherited PUBLIC EXECUTE revoked from all existing public-schema functions; authenticated grants remain intact.
 - [x] Default privileges prevent future public-schema functions created by `postgres` from inheriting PUBLIC EXECUTE.
+- [ ] Review grants/default ACLs for any future Supabase-managed objects created by `supabase_admin` (its defaults are not modifiable by the current migration role).
 
 - [x] GitHub Actions ORVEX static smoke workflow completed successfully (run 25).
 - [x] Navigation-to-section consistency passes.
