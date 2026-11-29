@@ -24,5 +24,6 @@ jobs:
         run: |
           grep -q "is_platform_owner" erp/app.js
           grep -q "platformOwner" erp/app.js
-          grep -q "private.platform_owners" erp/database/migrations/20261129123600_platform_owner_identity.sql
+          grep -q "private.platform_owners" erp/database/migrations/20261129113620_platform_owner_identity.sql
           grep -q "RLS" erp/README.md
+          grep -q "security invoker" erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql
