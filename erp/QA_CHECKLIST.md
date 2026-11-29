@@ -7,6 +7,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Public interactive demo created as a separate read-only page; all metrics and sample entities are explicitly fictional and do not touch tenant data.
 - [x] Demo entry point linked from the sign-in screen; static smoke check verifies the disclosure.
 - [x] Approval-request reads require active organization membership, including when the requester is reading their own request; migration is applied and guarded by CI.
+- [x] Anonymous EXECUTE revoked from all existing public-schema functions; the two timestamp trigger functions remain usable through their attached database triggers.
 
 - [x] GitHub Actions ORVEX static smoke workflow completed successfully (run 25).
 - [x] Navigation-to-section consistency passes.
