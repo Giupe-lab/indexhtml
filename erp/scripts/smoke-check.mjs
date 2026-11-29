@@ -4,6 +4,7 @@ const html = readFileSync('erp/index.html', 'utf8');
 const app = readFileSync('erp/app.js', 'utf8');
 const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_owner_identity.sql', 'utf8');
 const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
+const anonHardening = readFileSync('erp/database/migrations/20261129151409_revoke_anon_table_privileges.sql', 'utf8');
 
 const fail = (message) => { console.error('ORVEX smoke check FAILED:', message); process.exitCode = 1; };
 const pass = (message) => console.log('✓', message);
@@ -40,8 +41,11 @@ if (!ownerGuard.includes('platform_owner_self_read')) fail('self-row RLS policy 
 if (ownerGuard.includes('grant insert') || ownerGuard.includes('grant update') || ownerGuard.includes('grant delete')) fail('owner migration appears to grant write access');
 else pass('Owner-check migration contains least-privilege markers');
 
+if (!/REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon/i.test(anonHardening)) fail('anonymous table privileges are not revoked');
+if (!/ALTER DEFAULT PRIVILEGES[\\s\\S]*REVOKE ALL PRIVILEGES ON TABLES FROM anon/i.test(anonHardening)) fail('future public tables are not closed to anon by default');
 if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----/i.test(app)) fail('possible privileged credential in browser JavaScript');
 else pass('No obvious service-role/private-key markers in browser JS');
+if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
 
 if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
