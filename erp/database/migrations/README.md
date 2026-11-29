@@ -49,3 +49,5 @@ The authoritative applied state is the migration history in the dedicated Supaba
 26. `20261129113852_platform_owner_invoker_rls.sql`
 
 27. `20261129151409_revoke_anon_table_privileges.sql`
+
+28. `20261129151544_revoke_anon_default_function_execute.sql`
