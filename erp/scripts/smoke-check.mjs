@@ -64,6 +64,12 @@ if (!publicFunctionDefaults.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN 
 else pass('PUBLIC EXECUTE is revoked for existing and future public functions');
 
 if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
+const demoNavPages = [...demo.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]);
+const demoSectionIds = [...demo.matchAll(/<section class="page[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
+if (demoNavPages.length !== demoSectionIds.length || !demoNavPages.every((id) => demoSectionIds.includes(id))) fail('public demo navigation does not match its module sections');
+else pass('Public demo navigation matches all demo modules');
+if (!demo.includes('aria-label="Vendite e CRM"') || !demo.includes('padding-bottom:72px')) fail('public demo mobile navigation/accessibility markers are missing');
+else pass('Public demo mobile navigation and accessible labels are present');
 if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
 else pass('Public interactive demo is linked and clearly labels simulated data');
 
