@@ -54,7 +54,7 @@ if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY---
 else pass('No obvious service-role/private-key markers in browser JS');
 if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
 
-if (!html.includes('app.js?v=20261129-inventorycost-14')) fail('app.js cache-busting version is missing or stale');
+if (!html.includes('app.js?v=20261129-logoutfix-15')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
 if (!inventoryCostFix.includes('SELECT COALESCE(p.cost_price, 0)') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
 else pass('Sales fulfilment stock issues use product cost price');
