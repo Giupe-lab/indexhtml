@@ -73,6 +73,7 @@ const pageTitles={overview:'Dashboard',sales:'CRM e vendite',procurement:'Acquis
 function toast(message){const el=$('#toast');el.textContent=message;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',4300);}
 function authGate(){
  document.body.classList.add('orvex-lock');
+ if($('#auth-overlay'))return;
  let overlay=document.createElement('div');overlay.className='auth-overlay';overlay.id='auth-overlay';
  overlay.innerHTML='<div class="auth-card"><h1>ORVEX<span style="color:#8198ff">.</span></h1><p>Enterprise workspace · Accesso sicuro</p><form id="auth-form"><label>Email aziendale</label><input id="auth-email" type="email" autocomplete="email" required><label>Password</label><input id="auth-password" type="password" minlength="8" autocomplete="current-password" required><button class="btn primary" id="auth-submit" type="submit">Accedi</button></form><button class="auth-link" id="auth-mode" type="button">Crea un account</button><button class="auth-link" id="auth-reset" type="button">Hai dimenticato la password?</button><a class="auth-link" href="./demo.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Esplora la demo interattiva ↗</a><div class="error" id="auth-error"></div></div>';
  document.body.appendChild(overlay);
@@ -104,7 +105,7 @@ async function boot(){
 function showWorkspaceCreate(){
  const gate=$('#auth-overlay');if(!gate)authGate();
  const overlay=$('#auth-overlay');overlay.innerHTML='<div class="auth-card"><h1>ORVEX<span style="color:#8198ff">.</span></h1><p>Configura il tuo primo workspace aziendale. Sarai il proprietario e potrai invitare il tuo team.</p><form id="workspace-form"><label>Nome azienda</label><input id="workspace-name" minlength="2" maxlength="120" required placeholder="Es. Azienda S.r.l."><button class="btn primary" type="submit">Crea workspace</button></form><div class="error" id="workspace-error"></div><button class="auth-link" id="workspace-logout" type="button">Esci</button></div>';
- $('#workspace-logout').onclick=async()=>{await db.auth.signOut();location.reload();};
+ $('#workspace-logout').onclick=async()=>{const button=$('#workspace-logout');button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;user=null;org=null;memberships=[];role='employee';platformOwner=false;$('#auth-overlay')?.remove();authGate();}catch(err){button.disabled=false;$('#workspace-error').textContent=err.message||'Impossibile completare la disconnessione.';}};
  $('#workspace-form').onsubmit=async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;try{const {data,error}=await db.rpc('create_organization',{p_name:$('#workspace-name').value.trim()});if(error)throw error;const {data:o,error:oe}=await db.from('organizations').select('id,name').eq('id',data).single();if(oe)throw oe;org=o;role='owner';memberships=[{organization_id:o.id,role:'owner'}];launch([o]);}catch(err){$('#workspace-error').textContent=err.message;}finally{button.disabled=false;}};
 }
 function launch(orgs=[]){
@@ -114,7 +115,7 @@ function launch(orgs=[]){
  if(orgs.length>1&&!$('#org-switch')){const sw=document.createElement('select');sw.id='org-switch';sw.className='org-switch';sw.innerHTML=orgs.map(o=>'<option value="'+esc(o.id)+'" '+(o.id===org.id?'selected':'')+'>'+esc(o.name)+'</option>').join('');top.insertBefore(sw,$('#avatar'));sw.onchange=()=>{org=orgs.find(o=>o.id===sw.value);role=memberships.find(m=>m.organization_id===org.id)?.role||'employee';$('#org-label').textContent=org.name;$('#role-label').textContent=labels[role]||role;applyNavigationAccess();navigate('overview');};}
  if(!$('#org-label')){const tag=document.createElement('span');tag.id='org-label';tag.className='status';tag.textContent=org.name;top.insertBefore(tag,$('#avatar'));}
  const roleTag=document.createElement('span');roleTag.className='toolbar-note';roleTag.textContent=labels[role]||role;roleTag.id='role-label';top.insertBefore(roleTag,$('#avatar'));
- if(!$('#logoutBtn')){const logout=document.createElement('button');logout.id='logoutBtn';logout.className='btn logout-btn';logout.textContent='Esci';top.insertBefore(logout,$('#avatar'));logout.onclick=async()=>{await db.auth.signOut();location.reload();};}
+ if(!$('#logoutBtn')){const logout=document.createElement('button');logout.id='logoutBtn';logout.className='btn logout-btn';logout.textContent='Esci';top.insertBefore(logout,$('#avatar'));logout.onclick=async()=>{logout.disabled=true;logout.textContent='Uscita…';try{const {error}=await db.auth.signOut();if(error)throw error;user=null;org=null;memberships=[];role='employee';platformOwner=false;$('#auth-overlay')?.remove();authGate();}catch(err){logout.disabled=false;logout.textContent='Esci';toast(err.message||'Impossibile completare la disconnessione. Riprova.');}};}
  applyNavigationAccess();
  checkPlatformOwner();
  $('#notifyBtn').onclick=()=>openNotifications();
