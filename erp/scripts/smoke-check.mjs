@@ -56,7 +56,7 @@ if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
 
 if (!html.includes('app.js?v=20261129-inventorycost-14')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
-if (!inventoryCostFix.includes('SELECT p.cost_price') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
+if (!inventoryCostFix.includes('SELECT COALESCE(p.cost_price, 0)') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
 else pass('Sales fulfilment stock issues use product cost price');
 
 if (!approvalMemberScope.includes('private.has_org_role(organization_id, NULL::text[])') || !approvalMemberScope.includes('requested_by = (SELECT auth.uid())')) fail('approval requester read policy is missing active organization membership scope');
