@@ -40,6 +40,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 ## Security and data architecture
 
 - Row Level Security is enabled on all 30 public application tables.
+- The anonymous `anon` role has no direct privileges on public tables or sequences; existing authenticated grants are retained, and default privileges prevent new public tables/sequences from being granted to `anon` by the migration owner.
 - Tenant relationships use organization-scoped foreign keys where applicable.
 - Sensitive HR, Finance, invitation and audit data have role-specific read/write policies.
 - Storage uses a private bucket with organization-folder authorization.
