@@ -10,6 +10,7 @@ const anonFunctionDefaults = readFileSync('erp/database/migrations/2026112915154
 const approvalMemberScope = readFileSync('erp/database/migrations/20261129153000_scope_approval_request_select_to_members.sql', 'utf8');
 const anonPublicFunctions = readFileSync('erp/database/migrations/20261129154000_revoke_anon_public_function_execute.sql', 'utf8');
 const publicFunctionDefaults = readFileSync('erp/database/migrations/20261129155000_revoke_public_function_execute.sql', 'utf8');
+const inventoryCostFix = readFileSync('erp/database/migrations/20261129164000_correct_inventory_cost_on_sales_fulfillment.sql', 'utf8');
 
 const fail = (message) => { console.error('ORVEX smoke check FAILED:', message); process.exitCode = 1; };
 const pass = (message) => console.log('✓', message);
@@ -53,8 +54,10 @@ if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY---
 else pass('No obvious service-role/private-key markers in browser JS');
 if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
 
-if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
+if (!html.includes('app.js?v=20261129-inventorycost-14')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
+if (!inventoryCostFix.includes('SELECT p.cost_price') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
+else pass('Sales fulfilment stock issues use product cost price');
 
 if (!approvalMemberScope.includes('private.has_org_role(organization_id, NULL::text[])') || !approvalMemberScope.includes('requested_by = (SELECT auth.uid())')) fail('approval requester read policy is missing active organization membership scope');
 else pass('Approval requests remain scoped to active organization members');
