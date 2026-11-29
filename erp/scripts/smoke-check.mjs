@@ -54,7 +54,7 @@ if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
 if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
 
-if (!/private\\.has_org_role\\(organization_id, NULL::text\\[\\]\\)[\\s\\S]*requested_by = \\(SELECT auth\\.uid\\(\\)\\)/i.test(approvalMemberScope)) fail('approval requester read policy is missing active organization membership scope');
+if (!approvalMemberScope.includes('private.has_org_role(organization_id, NULL::text[])') || !approvalMemberScope.includes('requested_by = (SELECT auth.uid())')) fail('approval requester read policy is missing active organization membership scope');
 else pass('Approval requests remain scoped to active organization members');
 
 if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
