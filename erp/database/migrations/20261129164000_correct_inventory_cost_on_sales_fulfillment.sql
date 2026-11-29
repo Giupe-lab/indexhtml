@@ -54,7 +54,7 @@ BEGIN
     WHERE organization_id = v_org AND order_id = p_order_id
   LOOP
     IF v_line.product_id IS NOT NULL THEN
-      SELECT p.cost_price
+      SELECT COALESCE(p.cost_price, 0)
       INTO v_unit_cost
       FROM public.products p
       WHERE p.id = v_line.product_id
