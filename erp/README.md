@@ -4,7 +4,8 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 
 ## Application
 
-- Production-facing URL: https://giupe-lab.github.io/indexhtml/erp/
+- Application URL: https://giupe-lab.github.io/indexhtml/erp/
+- Public interactive demo: https://giupe-lab.github.io/indexhtml/erp/demo.html (read-only presentation with simulated, fictional data; not connected to production records).
 - Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
 - Backend: dedicated Supabase project `gumdmiqarhbcsjqhimei`, region EU West (Ireland).
 - Client dependency: Supabase JS `2.49.1`, pinned in `app.js`.
@@ -14,7 +15,8 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 
 | Area | Current capabilities |
 |---|---|
-| Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records; no seeded demo figures |
+| Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records based on the authenticated tenant's live data |
+| Public demo | Separate responsive, interactive showcase with fictional company metrics and clearly disclosed simulated data; no Supabase connection or write operations |
 | Data tools | Search in the active module and safe CSV export of records visible to the current role |
 | CRM & Sales | Customers, opportunities, quotes, quote lines, sales orders and order lines |
 | Procurement | Suppliers, purchase orders and purchase order lines |
@@ -64,6 +66,7 @@ A GitHub Actions workflow runs on changes under `erp/**` and checks:
 
 - JavaScript module syntax with Node 22.
 - Matching sidebar navigation entries and module sections.
+- Public demo disclosure and sign-in link checks.
 - Platform Owner UI gate and direct-route guard markers.
 - Platform Owner migration identity, RLS policy, and least-privilege markers.
 - Cache-busting version consistency.
@@ -74,6 +77,7 @@ Workflow: `.github/workflows/orvex-erp-check.yml`. Static checks are not a subst
 ## Repository layout
 
 - `index.html`: application shell and responsive design system.
+- `demo.html`: public, read-only product showcase with fictional demo metrics.
 - `app.js`: authentication, navigation, CRUD interfaces and business workflows.
 - `database/schema.sql`: original bootstrap schema.
 - `database/migrations/`: versioned SQL migrations in the same order recorded by the live Supabase project.
