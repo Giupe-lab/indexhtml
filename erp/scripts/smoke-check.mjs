@@ -7,6 +7,7 @@ const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_
 const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
 const anonHardening = readFileSync('erp/database/migrations/20261129151409_revoke_anon_table_privileges.sql', 'utf8');
 const anonFunctionDefaults = readFileSync('erp/database/migrations/20261129151544_revoke_anon_default_function_execute.sql', 'utf8');
+const approvalMemberScope = readFileSync('erp/database/migrations/20261129153000_scope_approval_request_select_to_members.sql', 'utf8');
 
 const fail = (message) => { console.error('ORVEX smoke check FAILED:', message); process.exitCode = 1; };
 const pass = (message) => console.log('✓', message);
@@ -52,6 +53,9 @@ if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
 
 if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
+
+if (!/private\\.has_org_role\\(organization_id, NULL::text\\[\\]\\)[\\s\\S]*requested_by = \\(SELECT auth\\.uid\\(\\)\\)/i.test(approvalMemberScope)) fail('approval requester read policy is missing active organization membership scope');
+else pass('Approval requests remain scoped to active organization members');
 
 if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
 if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
