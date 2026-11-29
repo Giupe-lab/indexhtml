@@ -52,7 +52,8 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [ ] Verify that the order contains the copied detail lines and that the same quote cannot be converted twice.
 - [ ] Confirm the order; verify that its detail lines are now locked.
 - [ ] Fulfil the order from a warehouse and verify that product stock decreases atomically.
-- [ ] Verify that each stock issue records the product cost price, not the sales-line selling price.
+- [ ] Verify in the browser that each stock issue records the product cost price, not the sales-line selling price.
+- [x] Rolled-back database regression test: product cost €4 vs selling price €20; receipt of 10 and fulfilment of 2 recorded issue cost €4, left stock 8 and marked the order fulfilled; all fixture rows were rolled back.
 - [ ] Verify that a draft income entry is created and that a second fulfilment attempt is rejected.
 
 ## 3. Procurement and inventory
