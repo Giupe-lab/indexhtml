@@ -20,6 +20,8 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] No obvious privileged credentials are detected in client code.
 - [x] The workflow is documented as a static gate only, not an E2E/security certification.
 - [x] Catalogue audit: all 30 public tables have RLS enabled and at least one policy; private document storage has authenticated organization-scoped policies.
+- [x] Rolled-back RLS test under the `authenticated` role: the active workspace member could read a tenant fixture; a non-member UUID could neither read nor insert into that tenant.
+- [x] Rolled-back approval-policy regression test: after removing the requester’s workspace membership inside the test transaction, their own approval request was no longer visible.
 
 The database catalogue review is not a substitute for live cross-tenant read/write tests using separate authenticated accounts.
 
