@@ -45,7 +45,15 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - Storage uses a private bucket with organization-folder authorization.
 - Privileged workflows are isolated in the non-exposed `private` schema; public RPC endpoints are SECURITY INVOKER wrappers.
 - Audit events are written by database triggers and are not directly editable from the client.
-- Supabase Security Advisor returned no security lints in the latest verification on 28 November 2026.
+- The 29 November 2026 security check reports one warning: leaked-password protection is disabled. Enable it before commercial onboarding; the platform-owner migration was subsequently verified with RLS enabled and no direct table grants to client roles.
+
+## Platform ownership and isolation
+
+- Nexora is the single owning business/brand for ORVEX; the product owner is not a separate company workspace.
+- The global Platform Owner identity is stored in the non-exposed `private.platform_owners` table and seeded to the verified initial account UID. Workspace roles (such as `owner`) remain separate.
+- `public.is_platform_owner()` is a read-only identity check with execution granted only to authenticated users; it returns a boolean and exposes no owner-table data.
+- The Platform Owner console is UI-gated by this database check. It currently provides ownership/governance status only; global administrative actions are not enabled until they have dedicated server-side authorization and safe workflows.
+- Tenant users may use available ERP modules within their own workspace, but never receive global platform administration or code/deployment controls.
 
 ## Repository layout
 
