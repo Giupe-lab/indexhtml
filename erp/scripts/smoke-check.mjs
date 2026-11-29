@@ -1,0 +1,49 @@
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync('erp/index.html', 'utf8');
+const app = readFileSync('erp/app.js', 'utf8');
+const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_owner_identity.sql', 'utf8');
+const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
+
+const fail = (message) => { console.error('ORVEX smoke check FAILED:', message); process.exitCode = 1; };
+const pass = (message) => console.log('✓', message);
+
+const navPages = [...html.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]);
+const sectionIds = [...html.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
+const uniqueNav = [...new Set(navPages)];
+
+for (const page of uniqueNav) {
+  if (!sectionIds.includes(page)) fail(`nav item "${page}" has no matching section`);
+}
+for (const section of sectionIds) {
+  if (!uniqueNav.includes(section)) fail(`section "${section}" has no nav item`);
+}
+if (uniqueNav.length === sectionIds.length && uniqueNav.every((id) => sectionIds.includes(id))) pass('Navigation items and module sections match');
+
+const requiredAppMarkers = [
+  'checkPlatformOwner',
+  'is_platform_owner',
+  "id==='platform'&&!platformOwner",
+  'renderPlatformConsole'
+];
+for (const marker of requiredAppMarkers) {
+  if (!app.includes(marker)) fail(`missing app guard/console marker: ${marker}`);
+}
+if (requiredAppMarkers.every((marker) => app.includes(marker))) pass('Platform Owner UI gate and direct-route guard are present');
+
+if (!ownerSeed.includes('f2525d39-e7c8-43af-8e8e-1c9fc7d5e002')) fail('Platform Owner seed UID missing or changed');
+if (!ownerSeed.includes('private.platform_owners')) fail('owner seed table missing');
+else pass('Platform Owner seed migration references the private owner table');
+
+if (!ownerGuard.toLowerCase().includes('security invoker')) fail('owner RPC is not SECURITY INVOKER');
+if (!ownerGuard.includes('platform_owner_self_read')) fail('self-row RLS policy missing');
+if (ownerGuard.includes('grant insert') || ownerGuard.includes('grant update') || ownerGuard.includes('grant delete')) fail('owner migration appears to grant write access');
+else pass('Owner-check migration contains least-privilege markers');
+
+if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----/i.test(app)) fail('possible privileged credential in browser JavaScript');
+else pass('No obvious service-role/private-key markers in browser JS');
+
+if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
+else pass('Frontend cache-busting version found');
+
+if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
