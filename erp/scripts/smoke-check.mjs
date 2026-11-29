@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync('erp/index.html', 'utf8');
 const app = readFileSync('erp/app.js', 'utf8');
+const demo = readFileSync('erp/demo.html', 'utf8');
 const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_owner_identity.sql', 'utf8');
 const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
 const anonHardening = readFileSync('erp/database/migrations/20261129151409_revoke_anon_table_privileges.sql', 'utf8');
@@ -51,5 +52,9 @@ if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public
 
 if (!html.includes('app.js?v=20261129-platformowner-13')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
+
+if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
+if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
+else pass('Public interactive demo is linked and clearly labels simulated data');
 
 if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
