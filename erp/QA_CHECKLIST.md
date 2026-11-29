@@ -9,6 +9,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [ ] Platform Owner gate and route guard checks pass.
 - [ ] Migration identity and least-privilege checks pass.
 - [ ] Confirm `anon` has no direct privileges on public tables or sequences; authenticated role grants remain intact.
+- [ ] Confirm future public RPC functions created by the migration owner do not inherit anonymous EXECUTE.
 - [ ] No obvious privileged credentials are detected in client code.
 - [ ] Confirm the workflow is understood as a static gate only, not an E2E/security certification.
 
