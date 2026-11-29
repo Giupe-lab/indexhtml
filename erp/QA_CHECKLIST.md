@@ -7,7 +7,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [ ] Sign in with the designated Nexora owner account and verify the Platform Owner console appears.
 - [ ] Verify the console owner identity matches the authenticated account and is separate from the workspace role label.
 - [ ] Sign in with a non-owner account and verify the Platform Owner console remains hidden and direct navigation is denied.
-- [ ] Verify authenticated users cannot directly read/write `private.platform_owners`; anonymous users cannot execute the owner-check RPC.
+- [ ] Verify authenticated users can only read their own `private.platform_owners` row (if any), cannot INSERT/UPDATE/DELETE, and anonymous users cannot execute the owner-check RPC.
 - [ ] Verify the owner-check RPC returns only a boolean and cannot grant or modify owner membership.
 - [ ] Confirm platform-wide administrative actions remain disabled until individually secured server-side.
 
