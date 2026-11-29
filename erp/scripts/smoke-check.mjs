@@ -58,6 +58,10 @@ else pass('Frontend cache-busting version found');
 
 if (!approvalMemberScope.includes('private.has_org_role(organization_id, NULL::text[])') || !approvalMemberScope.includes('requested_by = (SELECT auth.uid())')) fail('approval requester read policy is missing active organization membership scope');
 else pass('Approval requests remain scoped to active organization members');
+if (!anonPublicFunctions.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public FROM anon')) fail('existing public functions are not closed to anon');
+else pass('Anonymous EXECUTE is revoked from existing public functions');
+if (!publicFunctionDefaults.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC') || !publicFunctionDefaults.includes('REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC')) fail('PUBLIC function execution is not revoked for existing and future public functions');
+else pass('PUBLIC EXECUTE is revoked for existing and future public functions');
 
 if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
 if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
