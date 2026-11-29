@@ -53,8 +53,10 @@ The authoritative applied state is the migration history in the dedicated Supaba
 
 28. `20261129151544_revoke_anon_default_function_execute.sql`
 
-30. `20261129153000_scope_approval_request_select_to_members.sql`
+29. `20261129153000_scope_approval_request_select_to_members.sql`
 
-31. `20261129154000_revoke_anon_public_function_execute.sql`
+30. `20261129154000_revoke_anon_public_function_execute.sql`
 
-32. `20261129155000_revoke_public_function_execute.sql`
+31. `20261129155000_revoke_public_function_execute.sql`
+
+32. `20261129164000_correct_inventory_cost_on_sales_fulfillment.sql`
