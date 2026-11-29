@@ -11,6 +11,7 @@ Apply them in ascending timestamp order to reproduce the current database from a
 - Keep migrations additive and forward-only where possible; use a new migration to correct a prior migration.
 - Never put a Supabase service-role/secret key in frontend code or repository files.
 - Keep every exposed public table protected by RLS and explicitly review grants as well as policies.
+- The available migration role cannot alter `supabase_admin` default privileges; any Supabase-managed objects created by that role require explicit ACL review before exposure.
 - Test role access and cross-tenant isolation after every authorization change.
 
 ## Applied migration sequence
