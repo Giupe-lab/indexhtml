@@ -22,6 +22,11 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Catalogue audit: all 30 public tables have RLS enabled and at least one policy; private document storage has authenticated organization-scoped policies.
 - [x] Rolled-back RLS test under the `authenticated` role: the active workspace member could read a tenant fixture; a non-member UUID could neither read nor insert into that tenant.
 - [x] Rolled-back approval-policy regression test: after removing the requester’s workspace membership inside the test transaction, their own approval request was no longer visible.
+- [x] Two-workspace RLS policy test (2026-11-29): two separately registered Auth users and their distinct workspaces were confirmed in Supabase; under the `authenticated` database role with each user's real JWT subject set in a rolled-back SQL test, each identity read its own customer fixture and could not read the other tenant's fixture; a cross-tenant customer INSERT was rejected by RLS; no test rows remained afterward.
+- [x] Re-audited all 30 public tables: RLS enabled and policies present; all four Storage policies for `orvex-documents` target `authenticated` and require organization membership based on the first folder segment.
+- [x] Re-audited business RPC grants: relevant public RPC wrappers have no anonymous EXECUTE and retain authenticated EXECUTE.
+
+**Test boundary:** the two-workspace check above exercises database RLS with the two real Auth user IDs, but it is not yet a full browser/Data API test using each account's live access token. Cross-tenant update/delete and Storage-object access still require end-to-end verification.
 
 The database catalogue review is not a substitute for live cross-tenant read/write tests using separate authenticated accounts.
 
