@@ -43,3 +43,9 @@ The authoritative applied state is the migration history in the dedicated Supaba
 23. `20261128171633_enable_employee_approval_requests.sql`
 
 24. `20261128171646_merge_approval_insert_policy.sql`
+
+25. `20261129113620_platform_owner_identity.sql`
+
+26. `20261129113852_platform_owner_invoker_rls.sql`
+
+27. `20261129151409_revoke_anon_table_privileges.sql`
