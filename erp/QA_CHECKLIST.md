@@ -4,6 +4,9 @@ This checklist is the required manual acceptance suite before external customer 
 
 ## 0A. Automated checks
 
+- [x] Public interactive demo created as a separate read-only page; all metrics and sample entities are explicitly fictional and do not touch tenant data.
+- [x] Demo entry point linked from the sign-in screen; static smoke check verifies the disclosure.
+
 - [x] GitHub Actions ORVEX static smoke workflow completed successfully (run 25).
 - [x] Navigation-to-section consistency passes.
 - [x] Platform Owner gate and route guard checks pass.
