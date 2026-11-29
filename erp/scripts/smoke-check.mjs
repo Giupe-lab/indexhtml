@@ -42,7 +42,7 @@ if (ownerGuard.includes('grant insert') || ownerGuard.includes('grant update') |
 else pass('Owner-check migration contains least-privilege markers');
 
 if (!/REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon/i.test(anonHardening)) fail('anonymous table privileges are not revoked');
-if (!/ALTER DEFAULT PRIVILEGES[\\s\\S]*REVOKE ALL PRIVILEGES ON TABLES FROM anon/i.test(anonHardening)) fail('future public tables are not closed to anon by default');
+if (!/ALTER DEFAULT PRIVILEGES[\s\S]*REVOKE ALL PRIVILEGES ON TABLES FROM anon/i.test(anonHardening)) fail('future public tables are not closed to anon by default');
 if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----/i.test(app)) fail('possible privileged credential in browser JavaScript');
 else pass('No obvious service-role/private-key markers in browser JS');
 if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
