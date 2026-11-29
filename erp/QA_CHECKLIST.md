@@ -4,14 +4,17 @@ This checklist is the required manual acceptance suite before external customer 
 
 ## 0A. Automated checks
 
-- [ ] GitHub Actions ORVEX static smoke workflow completes successfully on an ERP commit.
-- [ ] Navigation-to-section consistency passes.
-- [ ] Platform Owner gate and route guard checks pass.
-- [ ] Migration identity and least-privilege checks pass.
-- [ ] Confirm `anon` has no direct privileges on public tables or sequences; authenticated role grants remain intact.
-- [ ] Confirm future public RPC functions created by the migration owner do not inherit anonymous EXECUTE.
-- [ ] No obvious privileged credentials are detected in client code.
-- [ ] Confirm the workflow is understood as a static gate only, not an E2E/security certification.
+- [x] GitHub Actions ORVEX static smoke workflow completed successfully (run 25).
+- [x] Navigation-to-section consistency passes.
+- [x] Platform Owner gate and route guard checks pass.
+- [x] Migration identity and least-privilege checks pass.
+- [x] Confirmed `anon` has no direct privileges on public tables or sequences; authenticated role grants remain intact.
+- [x] Future public RPC functions created by the `postgres` migration owner do not inherit anonymous EXECUTE.
+- [x] No obvious privileged credentials are detected in client code.
+- [x] The workflow is documented as a static gate only, not an E2E/security certification.
+- [x] Catalogue audit: all 30 public tables have RLS enabled and at least one policy; private document storage has authenticated organization-scoped policies.
+
+The database catalogue review is not a substitute for live cross-tenant read/write tests using separate authenticated accounts.
 
 ## 0. Platform Owner access
 
