@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const db = createClient('https://gumdmiqarhbcsjqhimei.supabase.co','sb_publishable_wQuEEHXZFkqf6U9rXGDvEw_QyV9MhvV');
-let user=null, org=null, role=null, memberships=[], page='overview', filter='', toastTimer=null;
+let user=null, org=null, role=null, memberships=[], page='overview', filter='', toastTimer=null, platformOwner=false;
 const $ = (s,root=document) => root.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = v => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(v||0));
@@ -69,7 +69,7 @@ const modules = {
   {table:'audit_logs',title:'Registro attività',key:'id',readOnly:true,fields:[],cols:[['action','Azione'],['entity_type','Modulo'],['entity_id','Record'],['actor_user_id','Utente'],['created_at','Data']]}
  ]}
 };
-const pageTitles={overview:'Dashboard',sales:'CRM e vendite',procurement:'Acquisti e fornitori',inventory:'Magazzino',projects:'Progetti e attività',finance:'Finanza',hr:'Risorse umane',documents:'Documenti',workflow:'Approvazioni',admin:'Utenti e impostazioni'};
+const pageTitles={overview:'Dashboard',sales:'CRM e vendite',procurement:'Acquisti e fornitori',inventory:'Magazzino',projects:'Progetti e attività',finance:'Finanza',hr:'Risorse umane',documents:'Documenti',workflow:'Approvazioni',admin:'Utenti e impostazioni',platform:'Console piattaforma'};
 function toast(message){const el=$('#toast');el.textContent=message;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',4300);}
 function authGate(){
  document.body.classList.add('orvex-lock');
@@ -116,18 +116,23 @@ function launch(orgs=[]){
  const roleTag=document.createElement('span');roleTag.className='toolbar-note';roleTag.textContent=labels[role]||role;roleTag.id='role-label';top.insertBefore(roleTag,$('#avatar'));
  if(!$('#logoutBtn')){const logout=document.createElement('button');logout.id='logoutBtn';logout.className='btn logout-btn';logout.textContent='Esci';top.insertBefore(logout,$('#avatar'));logout.onclick=async()=>{await db.auth.signOut();location.reload();};}
  applyNavigationAccess();
+ checkPlatformOwner();
  $('#notifyBtn').onclick=()=>openNotifications();
  document.querySelectorAll('.navitem[data-page]').forEach(btn=>btn.onclick=()=>navigate(btn.dataset.page));
  $('#search').oninput=e=>{filter=e.target.value.trim().toLowerCase();if(page!=='overview')refresh(page);};
  navigate('overview');
 }
+async function checkPlatformOwner(){
+ try{const {data,error}=await db.rpc('is_platform_owner');if(error||data!==true)return;platformOwner=true;const nav=$('[data-page="platform"]');if(nav){nav.hidden=false;nav.title='Console globale ORVEX';} }catch(e){platformOwner=false;}
+}
 function applyNavigationAccess(){
  const all=['overview','sales','procurement','inventory','projects','finance','hr','documents','workflow','admin'];
  const access={owner:all,admin:all,manager:['overview','sales','procurement','inventory','projects','documents','workflow'],sales:['overview','sales','procurement','inventory','projects','documents','workflow'],finance:['overview','sales','procurement','inventory','projects','finance','documents','workflow'],hr:['overview','projects','hr','documents','workflow'],employee:['overview','projects','workflow']};
  const allowed=access[role]||['overview','projects'];
- document.querySelectorAll('.navitem[data-page]').forEach(b=>{b.hidden=!allowed.includes(b.dataset.page);});
+ document.querySelectorAll('.navitem[data-page]').forEach(b=>{b.hidden=!allowed.includes(b.dataset.page)&&!(b.dataset.page==='platform'&&platformOwner);});
 }
 function navigate(id){
+ if(id==='platform'&&!platformOwner){toast('Accesso riservato al Platform Owner.');return;}
  page=id;document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
  document.querySelectorAll('.modulepage').forEach(x=>x.classList.toggle('active',x.id===id));
  $('#crumb').textContent=pageTitles[id]||id;$('#search').value='';filter='';refresh(id).catch(e=>toast(e.message||'Errore caricamento dati.'));
@@ -300,10 +305,15 @@ async function openNotifications(){
 }
 async function refresh(id){
  if(id==='overview'){await renderOverview();return;}
+ if(id==='platform'){renderPlatformConsole();return;}
  const def=modules[id];if(!def)return;
  const host=$('#'+id);host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX WORKSPACE</div><h1 class="h1">'+esc(def.title)+'</h1><div class="sub">'+esc(def.desc)+'</div></div><div class="module-grid" id="grid-'+id+'"></div>';
  const grid=$('#grid-'+id);
  for(const item of def.items){const box=document.createElement('div');grid.appendChild(box);try{await renderConfig(item,box);}catch(e){box.innerHTML='<div class="orvcard"><h2>'+esc(item.title)+'</h2><div class="error">'+esc(e.message)+'</div></div>';}}
+}
+function renderPlatformConsole(){
+ const host=$('#platform');
+ host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX · CONTROLLO GLOBALE</div><h1 class="h1">Console piattaforma</h1><div class="sub">Area riservata al proprietario del prodotto. Nexora e ORVEX sono gestiti come la stessa realtà proprietaria.</div></div><div class="orvcard"><div class="orvhead"><div><h2>Proprietà e identità</h2><p>Identità Platform Owner verificata dal database, non dal ruolo aziendale.</p></div><span class="status good">OWNER VERIFIED</span></div><div class="orvwrap"><table class="orvtable"><tbody><tr><th>Proprietario piattaforma</th><td>'+esc(user?.email||'Account autenticato')+'</td></tr><tr><th>Brand proprietario</th><td>Nexora</td></tr><tr><th>Prodotto</th><td>ORVEX ERP</td></tr><tr><th>Workspace corrente</th><td>'+esc(org?.name||'—')+'</td></tr><tr><th>Ruolo workspace</th><td>'+esc(labels[role]||role||'—')+'</td></tr></tbody></table></div></div><div class="module-grid"><div class="orvcard"><div class="orvhead"><div><h2>Protezione tenant</h2><p>Le aziende lavorano in spazi separati.</p></div><span class="status good">ATTIVA</span></div><p class="sub">I dati e le operazioni aziendali restano isolati per workspace; le aziende non possono intervenire sul codice o sulle impostazioni globali.</p></div><div class="orvcard"><div class="orvhead"><div><h2>Governance piattaforma</h2><p>Controllo esclusivo del proprietario.</p></div><span class="status good">OWNER ONLY</span></div><p class="sub">Codice, architettura, sicurezza globale, versioni e rilasci sono riservati al Platform Owner. Le azioni amministrative verranno collegate a procedure backend protette prima di essere abilitate.</p></div><div class="orvcard"><div class="orvhead"><div><h2>Gestione evoluzioni</h2><p>Preparazione delle nuove funzionalità.</p></div><span class="status warn">CONTROLLED RELEASE</span></div><p class="sub">Le nuove funzioni saranno verificate prima della pubblicazione, per ridurre il rischio di interrompere il lavoro o modificare dati delle aziende.</p></div><div class="orvcard"><div class="orvhead"><div><h2>Funzioni globali</h2><p>Prossime aree della console.</p></div><span class="status">IN SVILUPPO</span></div><p class="sub">Catalogo moduli, stato release, impostazioni globali, diagnostica e audit piattaforma saranno aggiunti con controlli server-side dedicati.</p></div></div>';
 }
 async function renderOverview(){
  const host=$('#overview-content');host.innerHTML='<div class="welcome"><div><div class="eyebrow">PANORAMICA AZIENDALE</div><h1 class="h1">Benvenuto in ORVEX</h1><div class="sub">Dati aggiornati del workspace '+esc(org.name)+'.</div></div><span class="status good">LIVE DATA</span></div><div class="metrics" id="metrics"></div><div class="row2"><div class="card chartcard"><div class="cardtitle">Andamento finanziario</div><div class="carddesc">Entrate e uscite registrate · ultimi 6 mesi</div><div class="chartwrap" id="chart"></div><div class="chartlegend"><span><i class="dot" style="background:#718cff"></i>Entrate</span><span><i class="dot" style="background:#42d6a1"></i>Uscite</span></div></div><div class="card"><div class="cardtitle">Stato operativo</div><div class="carddesc">Riepilogo dei principali processi</div><div id="ops" style="margin-top:18px"></div></div></div><div class="orvcard"><div class="orvhead"><div><h2>Attività recenti</h2><p>Ultimi ordini, clienti e movimenti registrati</p></div></div><div id="recent"></div></div>';
