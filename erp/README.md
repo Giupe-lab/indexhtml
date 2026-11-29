@@ -56,6 +56,19 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - The Platform Owner console is UI-gated by this database check. It currently provides ownership/governance status only; global administrative actions are not enabled until they have dedicated server-side authorization and safe workflows.
 - Tenant users may use available ERP modules within their own workspace, but never receive global platform administration or code/deployment controls.
 
+## Automated quality gates
+
+A GitHub Actions workflow runs on changes under `erp/**` and checks:
+
+- JavaScript module syntax with Node 22.
+- Matching sidebar navigation entries and module sections.
+- Platform Owner UI gate and direct-route guard markers.
+- Platform Owner migration identity, RLS policy, and least-privilege markers.
+- Cache-busting version consistency.
+- Obvious privileged credential markers in browser code.
+
+Workflow: `.github/workflows/orvex-erp-check.yml`. Static checks are not a substitute for browser-based end-to-end testing or independent security review.
+
 ## Repository layout
 
 - `index.html`: application shell and responsive design system.
