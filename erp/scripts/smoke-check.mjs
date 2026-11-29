@@ -8,6 +8,7 @@ const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform
 const anonHardening = readFileSync('erp/database/migrations/20261129151409_revoke_anon_table_privileges.sql', 'utf8');
 const anonFunctionDefaults = readFileSync('erp/database/migrations/20261129151544_revoke_anon_default_function_execute.sql', 'utf8');
 const approvalMemberScope = readFileSync('erp/database/migrations/20261129153000_scope_approval_request_select_to_members.sql', 'utf8');
+const anonPublicFunctions = readFileSync('erp/database/migrations/20261129154000_revoke_anon_public_function_execute.sql', 'utf8');
 
 const fail = (message) => { console.error('ORVEX smoke check FAILED:', message); process.exitCode = 1; };
 const pass = (message) => console.log('✓', message);
