@@ -43,7 +43,8 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - The anonymous `anon` role has no direct privileges on public tables or sequences; existing authenticated grants are retained, and default privileges prevent new public tables/sequences from being granted to `anon` by the migration owner.
 - Tenant relationships use organization-scoped foreign keys where applicable.
 - Sensitive HR, Finance, invitation and audit data have role-specific read/write policies.
-- Storage uses a private bucket with organization-folder authorization.
+- Storage uses a private bucket with organization-folder authorization; its object policies require authenticated membership in the organization folder.
+- A catalogue audit confirmed that all 30 public tables have RLS enabled and at least one policy. Direct `anon` table/sequence grants are revoked; default grants for new public tables, sequences and functions created by the `postgres` migration owner are closed to `anon`.
 - Privileged workflows are isolated in the non-exposed `private` schema; public RPC endpoints are SECURITY INVOKER wrappers.
 - Audit events are written by database triggers and are not directly editable from the client.
 - The 29 November 2026 security check reports one warning: leaked-password protection is disabled. Enable it before commercial onboarding. Platform Owner access was verified with RLS, a self-row-only read policy, no client write privileges, and a `SECURITY INVOKER` boolean RPC.
