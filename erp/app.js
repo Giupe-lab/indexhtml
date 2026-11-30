@@ -32,17 +32,65 @@ function launch(){document.body.classList.remove('orvex-lock');let welcome=$('#o
 async function rows(table){let sort=table==='warehouse_stock'?'updated_at':'created_at';let {data,error}=await db.from(table).select('*').eq('organization_id',org.id).order(sort,{ascending:false}).limit(300);if(error)throw error;return data||[];}
 function val(k,v){if(v==null||v==='')return '—';if(['amount','unit_price','cost_price','budget','subtotal','tax_total','total','amount_paid','unit_cost'].includes(k))return money(v);if(labels[v])return labels[v];return String(v);}
 async function renderConf(c,host){let data=await rows(c.table);host.innerHTML='<div class="orvcard"><div class="orvhead"><div><b>'+c.title+'</b><div style="font-size:11px;color:#8393aa;margin-top:4px">Gestione dati aziendali</div></div><button data-new>＋ Aggiungi</button></div><div data-grid></div></div>';let grid=$('[data-grid]',host);function draw(){let list=data.filter(r=>!filter||JSON.stringify(r).toLowerCase().includes(filter));if(!list.length){grid.innerHTML='<div class="orvempty">Nessun dato presente. Aggiungi il primo record.</div>';return;}grid.innerHTML='<div class="orvwrap"><table class="orvtable"><thead><tr>'+c.cols.map(k=>'<th>'+esc(k.replaceAll('_',' '))+'</th>').join('')+'<th>Azioni</th></tr></thead><tbody>'+list.map(r=>'<tr>'+c.cols.map(k=>'<td>'+esc(val(k,r[k]))+'</td>').join('')+'<td><button data-edit="'+r.id+'">Modifica</button><button data-del="'+r.id+'">Elimina</button></td></tr>').join('')+'</tbody></table></div>';grid.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editor(c,host,data.find(r=>r.id===b.dataset.edit),data,draw));grid.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Eliminare questo record?'))return;let {error}=await db.from(c.table).delete().eq('id',b.dataset.del).eq('organization_id',org.id);if(error){alert(error.message);return;}data=data.filter(x=>x.id!==b.dataset.del);draw();});}draw();$('[data-new]',host).onclick=()=>editor(c,host,null,data,draw);}
+
 async function editor(c,host,row,data,draw){
  const relationTables={department_id:'departments',project_id:'projects',customer_id:'customers',supplier_id:'suppliers',warehouse_id:'warehouses',product_id:'products',invoice_id:'sales_invoices',quote_id:'sales_quotes',sales_order_id:'sales_orders'};
  const relationLabels={departments:r=>r.name,projects:r=>r.name,customers:r=>r.company_name?r.name+' · '+r.company_name:r.name,suppliers:r=>r.name,warehouses:r=>r.code+' · '+r.name,products:r=>r.sku?r.sku+' · '+r.name:r.name,sales_invoices:r=>r.invoice_number,sales_quotes:r=>r.quote_number,sales_orders:r=>r.order_number};
+ const lineCfg={
+  sales_quotes:{table:'sales_quote_items',parent:'quote_id',price:'unit_price',title:'Righe preventivo'},
+  sales_orders:{table:'sales_order_items',parent:'order_id',price:'unit_price',title:'Righe ordine'},
+  sales_invoices:{table:'sales_invoice_items',parent:'invoice_id',price:'unit_price',title:'Righe fattura'},
+  purchase_orders:{table:'purchase_order_items',parent:'purchase_order_id',price:'unit_cost',title:'Righe acquisto'}
+ }[c.table]||null;
  const relations={};for(const [field,table] of Object.entries(relationTables)){if(c.fields.some(f=>f[0]===field))relations[field]=await rows(table);}
+ const existingLines=[];
+ if(lineCfg&&row){const {data,error}=await db.from(lineCfg.table).select('*').eq('organization_id',org.id).eq(lineCfg.parent,row.id).order('id');if(error)throw error;existingLines.push(...(data||[]));}
  const fields=c.fields.map(f=>{const [k,label,type,required]=f;let input='';
   if(type==='select'){let opts='';if(relationTables[k])opts=relations[k].map(r=>'<option value="'+esc(r.id)+'" '+(row?.[k]===r.id?'selected':'')+'>'+esc(relationLabels[relationTables[k]](r))+'</option>').join('');else opts=String(f[3]||'').split(',').filter(Boolean).map(x=>'<option value="'+x+'" '+(String(row?.[k]??'')===x?'selected':'')+'>'+esc(labels[x]||x)+'</option>').join('');input='<select name="'+k+'" '+(required?'required':'')+'>'+(relationTables[k]?'<option value="">Seleziona…</option>':'')+opts+'</select>';}
   else input='<input name="'+k+'" type="'+type+'" '+(required?'required':'')+' '+(type==='number'?'min="0" step="0.01"':'')+' value="'+esc(row?.[k]??'')+'">';
   return '<label>'+esc(label)+'</label>'+input;
  }).join('');
- const back=document.createElement('div');back.className='omback';back.innerHTML='<div class="om"><h2>'+(row?'Modifica':'Nuovo record')+'</h2><form id="rf">'+fields+'<div class="omfoot"><button type="button" class="cancel">Annulla</button><button class="save">Salva</button></div><div class="oe" id="re"></div></form></div>';document.body.appendChild(back);$('.cancel',back).onclick=()=>back.remove();
- $('#rf',back).onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget).entries());for(const k in values)if(values[k]==='')values[k]=null;for(const f of c.fields)if(f[2]==='number'&&values[f[0]]!==null)values[f[0]]=Number(values[f[0]]);values.organization_id=org.id;if(['deals','finance_transactions','sales_quotes','sales_orders','sales_invoices','invoice_payments','stock_movements','purchase_orders'].includes(c.table))values.created_by=user.id;try{const q=row?db.from(c.table).update(values).eq('id',row.id).eq('organization_id',org.id):db.from(c.table).insert(values);const {error}=await q;if(error)throw error;back.remove();await refresh(page);}catch(x){$('#re',back).textContent=x.message;}};
+ const back=document.createElement('div');back.className='omback';
+ back.innerHTML='<div class="om"><h2>'+(row?'Modifica':'Nuovo record')+'</h2><form id="rf">'+fields+(lineCfg?'<div style="border-top:1px solid #2b3b52;margin-top:18px;padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>'+lineCfg.title+'</b><button type="button" class="save" id="addline">＋ Riga</button></div><div id="lineitems"></div><div id="linetotal" style="text-align:right;color:#cbd7e8;font-size:12px;margin-top:12px"></div></div>':'')+'<div class="omfoot"><button type="button" class="cancel">Annulla</button><button class="save">Salva</button></div><div class="oe" id="re"></div></form></div>';
+ document.body.appendChild(back);$('.cancel',back).onclick=()=>back.remove();
+ if(lineCfg){
+  const products=relations.product_id||[];
+  const lineHost=$('#lineitems',back);
+  const addLine=(line={})=>{
+   const wrap=document.createElement('div');wrap.className='orvcard';wrap.style.cssText='padding:12px;margin:9px 0';
+   const opts=products.map(p=>'<option value="'+esc(p.id)+'" '+(line.product_id===p.id?'selected':'')+'>'+esc(relationLabels.products(p))+'</option>').join('');
+   wrap.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div style="grid-column:1/-1"><label>Prodotto (facoltativo)</label><select data-k="product_id"><option value="">Voce libera</option>'+opts+'</select></div><div style="grid-column:1/-1"><label>Descrizione</label><input data-k="description" required value="'+esc(line.description||'')+'"></div><div><label>Quantità</label><input data-k="quantity" type="number" min="0.001" step="0.001" value="'+esc(line.quantity??1)+'" required></div><div><label>'+(lineCfg.price==='unit_cost'?'Costo unitario (€)':'Prezzo unitario (€)')+'</label><input data-k="'+lineCfg.price+'" type="number" min="0" step="0.01" value="'+esc(line[lineCfg.price]??0)+'" required></div><div><label>IVA (%)</label><input data-k="tax_rate" type="number" min="0" max="100" step="0.01" value="'+esc(line.tax_rate??22)+'"></div>'+(c.table==='purchase_orders'?'<div><label>Quantità ricevuta</label><input data-k="received_quantity" type="number" min="0" step="0.001" max="'+esc(line.quantity??1)+'" value="'+esc(line.received_quantity??0)+'"></div>':'')+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><small data-sum style="color:#91a0b7"></small><button type="button" class="cancel-line" style="background:none;border:0;color:#ff9aaa">Rimuovi riga</button></div>';
+   lineHost.appendChild(wrap);
+   wrap.querySelector('.cancel-line').onclick=()=>{wrap.remove();recalc();};
+   wrap.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{if(el.dataset.k==='product_id'){const p=products.find(x=>x.id===el.value);if(p){wrap.querySelector('[data-k="description"]').value=p.name;wrap.querySelector('[data-k="'+lineCfg.price+'"]').value=lineCfg.price==='unit_cost'?(p.cost_price||0):(p.unit_price||0);}}recalc();}));
+   recalc();
+  };
+  const readLines=()=>[...lineHost.children].map(w=>{const o={};w.querySelectorAll('[data-k]').forEach(el=>o[el.dataset.k]=el.value);return o;}).filter(x=>x.description?.trim());
+  const recalc=()=>{let sub=0,tax=0;[...lineHost.children].forEach(w=>{const g=k=>Number(w.querySelector('[data-k="'+k+'"]')?.value||0),base=g('quantity')*g(lineCfg.price),vat=base*g('tax_rate')/100;sub+=base;tax+=vat;const sum=w.querySelector('[data-sum]');if(sum)sum.textContent='Riga: '+money(base+vat);});const total=sub+tax;const t=$('#linetotal',back);if(t)t.textContent='Imponibile '+money(sub)+' · IVA '+money(tax)+' · Totale '+money(total);return {subtotal:Number(sub.toFixed(2)),tax_total:Number(tax.toFixed(2)),total:Number(total.toFixed(2))};};
+  $('#addline',back).onclick=()=>addLine();existingLines.forEach(addLine);if(!existingLines.length)addLine();
+  back._readLines=readLines;back._recalc=recalc;
+ }
+ $('#rf',back).onsubmit=async e=>{
+  e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget).entries());
+  for(const k in values)if(values[k]==='')values[k]=null;
+  for(const f of c.fields)if(f[2]==='number'&&values[f[0]]!==null)values[f[0]]=Number(values[f[0]]);
+  values.organization_id=org.id;
+  if(['deals','finance_transactions','sales_quotes','sales_orders','sales_invoices','invoice_payments','stock_movements','purchase_orders'].includes(c.table))values.created_by=user.id;
+  const lines=lineCfg?back._readLines():[];
+  if(lineCfg){const totals=back._recalc();Object.assign(values,totals);if(!lines.length){$('#re',back).textContent='Inserisci almeno una riga nel documento.';return;}}
+  try{
+   let savedId=row?.id;
+   if(row){const {error}=await db.from(c.table).update(values).eq('id',row.id).eq('organization_id',org.id);if(error)throw error;}
+   else{const {data,error}=await db.from(c.table).insert(values).select('id').single();if(error)throw error;savedId=data.id;}
+   if(lineCfg){
+    const payload=lines.map(l=>{const v={organization_id:org.id,[lineCfg.parent]:savedId,product_id:l.product_id||null,description:l.description.trim(),quantity:Number(l.quantity),[lineCfg.price]:Number(l[lineCfg.price]),tax_rate:Number(l.tax_rate||0)};if(c.table==='purchase_orders')v.received_quantity=Number(l.received_quantity||0);return v;});
+    const {error:insertError}=await db.from(lineCfg.table).insert(payload);if(insertError)throw insertError;
+    if(row){const {error:deleteError}=await db.from(lineCfg.table).delete().eq('organization_id',org.id).eq(lineCfg.parent,savedId).neq('id','00000000-0000-0000-0000-000000000000');if(deleteError)throw deleteError;
+     const {error:reinsertError}=await db.from(lineCfg.table).insert(payload);if(reinsertError)throw reinsertError;}
+   }
+   back.remove();await refresh(page);
+  }catch(x){$('#re',back).textContent=x.message;}
+ };
 }
 async function refresh(id){page=id;if(id==='overview'){let [cs,ds,tx,ps,pr]=await Promise.all(['customers','deals','finance_transactions','products','projects'].map(rows));let inc=tx.filter(x=>x.kind==='income'&&x.status==='posted').reduce((a,x)=>a+Number(x.amount),0),out=tx.filter(x=>x.kind==='expense'&&x.status==='posted').reduce((a,x)=>a+Number(x.amount),0);let vals=[money(inc),money(inc-out),money(out),cs.length];document.querySelectorAll('.metrics .value').forEach((x,i)=>x.textContent=vals[i]??'—');let hint=$('#overview .emptyhint');if(hint)hint.textContent='Dati reali · '+cs.length+' clienti · '+ds.length+' opportunità · '+ps.length+' prodotti · '+pr.length+' progetti';let tab=$('#overview .row3 .tablewrap');if(tab)tab.innerHTML=cs.length?'<div class="orvwrap"><table class="orvtable"><tr><th>CLIENTE</th><th>AZIENDA</th><th>EMAIL</th></tr>'+cs.slice(0,5).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.company_name)+'</td><td>'+esc(x.email)+'</td></tr>').join('')+'</table></div>':'<div class="orvempty">Aggiungi i primi clienti dal CRM.</div>';
 let now=new Date(),months=[];for(let n=5;n>=0;n--){let d=new Date(now.getFullYear(),now.getMonth()-n,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('it-IT',{month:'short'}),income:0,expense:0});}
