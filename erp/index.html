@@ -75,5 +75,5 @@ function orvexBootError(message){
 window.addEventListener('error',e=>{if(e.filename&&(/app\\.js|esm\\.sh/).test(e.filename))orvexBootError(e.message||'Errore JavaScript.');});
 window.addEventListener('unhandledrejection',e=>orvexBootError(e.reason?.message||'Errore di caricamento o connessione.'));
 </script>
-<script type="module" src="./app.js?v=20261130-1" onerror="orvexBootError('Impossibile caricare app.js o la libreria Supabase.');"></script>
+<script type="module" src="./app.js?v=20261130-2" onerror="orvexBootError('Impossibile caricare app.js o la libreria Supabase.');"></script>
 </body></html>
