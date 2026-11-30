@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync('erp/index.html', 'utf8');
 const app = readFileSync('erp/app.js', 'utf8');
 const demo = readFileSync('erp/demo.html', 'utf8');
+const landing = readFileSync('erp/landing.html', 'utf8');
 const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_owner_identity.sql', 'utf8');
 const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
 const anonHardening = readFileSync('erp/database/migrations/20261129151409_revoke_anon_table_privileges.sql', 'utf8');
@@ -75,5 +76,7 @@ if (!demo.includes('aria-label="Vendite e CRM"') || !demo.includes('padding-bott
 else pass('Public demo mobile navigation and accessible labels are present');
 if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
 else pass('Public interactive demo is linked and clearly labels simulated data');
+if (!landing.includes('og:title') || !landing.includes('href="./demo.html"') || !landing.includes('href="./"')) fail('public landing page metadata or demo/app CTA is missing');
+else pass('Public product landing page has metadata and links to demo and app');
 
 if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
