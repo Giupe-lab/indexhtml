@@ -68,13 +68,13 @@ else pass('Anonymous EXECUTE is revoked from existing public functions');
 if (!publicFunctionDefaults.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC') || !publicFunctionDefaults.includes('REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC')) fail('PUBLIC function execution is not revoked for existing and future public functions');
 else pass('PUBLIC EXECUTE is revoked for existing and future public functions');
 
-if (!demo.includes('DEMO INTERATTIVA') || !demo.includes('dati aziendali simulati') || !demo.includes('Nessun dato appartiene a un cliente reale')) fail('public demo is missing clear simulated-data disclosure');
+if (!demo.includes('AMBIENTE DEMO') || !demo.includes('dati interamente fittizi') || !demo.includes('Nessuna informazione viene inviata o salvata su server')) fail('public demo is missing clear simulated-data disclosure');
 const demoNavPages = [...demo.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]);
 const demoSectionIds = [...demo.matchAll(/<section class="page[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
 if (demoNavPages.length !== demoSectionIds.length || !demoNavPages.every((id) => demoSectionIds.includes(id))) fail('public demo navigation does not match its module sections');
 else pass('Public demo navigation matches all demo modules');
-if (!demo.includes('aria-label="Vendite e CRM"') || !demo.includes('padding-bottom:72px')) fail('public demo mobile navigation/accessibility markers are missing');
-else pass('Public demo mobile navigation and accessible labels are present');
+if (!demo.includes('data-page="documents"') || !demo.includes('height:66px') || !demo.includes('role="dialog"')) fail('public demo mobile navigation or accessible detail dialog is missing');
+else pass('Public demo mobile navigation and accessible detail dialog are present');
 if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the public demo');
 else pass('Public interactive demo is linked and clearly labels simulated data');
 if (!landing.includes('og:title') || !landing.includes('href="./demo.html"') || landing.includes('href="./"') || /<input|<form|<textarea/i.test(landing)) fail('public landing page is not a read-only product presentation');
