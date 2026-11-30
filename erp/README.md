@@ -4,6 +4,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 
 ## Application
 
+- Product landing page: https://giupe-lab.github.io/indexhtml/erp/landing.html (public presentation page with feature overview and demo links).
 - Application URL: https://giupe-lab.github.io/indexhtml/erp/
 - Public interactive demo: https://giupe-lab.github.io/indexhtml/erp/demo.html (read-only presentation with simulated, fictional data; not connected to production records).
 - Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
