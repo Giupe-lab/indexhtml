@@ -6,7 +6,7 @@ ORVEX is a multi-tenant ERP showcase product in the Nexora portfolio.
 - Responsive enterprise dashboard with the approved dark navy / indigo / green visual system.
 - Supabase Auth email/password sign-up and sign-in.
 - First-login organization creation with owner membership.
-- Live CRUD modules: CRM customers and opportunities, finance transactions, inventory products, projects and project tasks.
+- Live CRUD modules: CRM customers and opportunities, finance transactions, inventory products, projects and project tasks; HR departments and employee directory.
 - Overview KPIs and analytics are calculated from the signed-in organization's records.
 - Organization-scoped Row Level Security on all tenant data tables.
 
@@ -22,8 +22,8 @@ Only the public publishable key is used by the browser. The service-role key is 
 All tenant tables have RLS enabled. The organization bootstrap function is SECURITY INVOKER and its inserts are constrained by RLS.
 
 ## Current scope and limitations
-- CRM, finance, inventory and project records support create, read, update and delete.
-- HR currently shows the signed-in workspace owner only; invitation and role administration are not yet enabled.
+- CRM, finance, inventory, project and HR records support create, read, update and delete.
+- HR now includes organization-scoped CRUD for departments and employee records, including employment type, status, role, dates and department assignment. Employee account invitations and leave/attendance workflows remain to be completed.
 - Finance is an operational transaction register, not certified accounting or electronic invoicing.
 - Authentication email confirmation and the production redirect allow-list must be configured for the published Pages URL before external onboarding.
 - This is an active product build, not yet certified for production use with sensitive company data. Before commercial launch, complete role-level authorization, invitations, audit logs, backups, validation, privacy/compliance review and end-to-end testing.
