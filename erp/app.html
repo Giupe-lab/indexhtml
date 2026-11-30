@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e18">
+<title>ORVEX ERP — Enterprise Management</title>
+<meta name="description" content="ORVEX ERP — piattaforma integrata per gestire vendite, acquisti, magazzino, finanza e persone.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#090e18;--panel:#101927;--panel2:#121e2e;--border:#202c3e;--text:#eaf0fa;--muted:#8290a7;--blue:#6c8cff;--green:#42d6a1;--red:#ff7587;--gold:#eabf71;--purple:#ae92ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.sidebar{width:246px;position:fixed;inset:0 auto 0 0;background:#0b1220;border-right:1px solid var(--border);padding:22px 15px;display:flex;flex-direction:column;z-index:5;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 26px}.brandmark{height:36px;width:36px;border-radius:11px;background:linear-gradient(140deg,#6589ff,#9d8aff);display:grid;place-items:center;font-weight:800;color:white;font-family:Manrope}.brandname{font:800 16px Manrope;letter-spacing:1.7px}.brandname small{display:block;color:#8090a9;font-size:9px;letter-spacing:2px;margin-top:3px}
+.nav-label{color:#65738b;font-size:10px;letter-spacing:1.5px;font-weight:700;padding:14px 10px 8px}.navitem{width:100%;display:flex;align-items:center;gap:11px;border:0;background:transparent;color:#9aa8bd;padding:11px 12px;border-radius:9px;font-size:13px;text-align:left;margin:2px 0}.navitem:hover,.navitem.active{background:#1b2a40;color:#e8efff}.navitem.active{box-shadow:inset 2px 0 var(--blue)}.navitem[hidden]{display:none}.ni{width:20px;text-align:center;font-size:15px}.sidebottom{margin-top:auto}
+.workspace{margin-left:246px;min-height:100vh}.topbar{height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:rgba(8,13,23,.9);position:sticky;top:0;z-index:3;backdrop-filter:blur(16px)}.crumb{color:#8492aa;font-size:12px}.crumb strong{color:#e4ecfc;font-weight:600}.topright{display:flex;align-items:center;gap:12px}.org-switch{max-width:180px;background:#111b2b;border:1px solid #2b3b52;border-radius:8px;color:#dce6f8;padding:8px;font-size:11px}.logout-btn{padding:8px 10px;font-size:11px}.search{background:#111b2b;border:1px solid #253248;border-radius:9px;padding:9px 12px;color:#eaf0fa;font-size:12px;width:220px}.iconbtn{background:#111b2b;border:1px solid #243247;border-radius:9px;width:36px;height:36px;display:grid;place-items:center;color:#a6b3c8}.avatar{height:34px;width:34px;border-radius:50%;background:linear-gradient(135deg,#6685ff,#a08bff);display:grid;place-items:center;font-size:12px;font-weight:700}
+main{padding:28px 32px 48px;max-width:1600px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:12px}.eyebrow{color:#7d91b4;font-size:11px;letter-spacing:1.3px;text-transform:uppercase}.h1{font:700 26px Manrope;margin:7px 0}.sub{color:var(--muted);font-size:13px}.btn{border:1px solid #2a3950;background:#172337;border-radius:9px;padding:10px 14px;font-size:12px}.btn.primary{background:#5876e9;border-color:#5876e9;color:#fff}.btn.danger{border-color:#65333e;background:#321d27;color:#ff9aaa}.btn:hover,.navitem:hover{filter:brightness(1.13)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px}.metrichead{display:flex;justify-content:space-between;align-items:center;color:#91a0b7;font-size:12px}.metricicon{height:31px;width:31px;border-radius:9px;background:#1a2a43;display:grid;place-items:center}.value{font:700 24px Manrope;margin:13px 0 8px;letter-spacing:-.6px}.trend{font-size:11px;color:var(--green)}.trend.down{color:var(--red)}.trend span{color:#6e7d93;margin-left:4px}
+.row2{display:grid;grid-template-columns:1.65fr 1fr;gap:13px;margin-top:14px}.cardtitle{font:600 14px Manrope;margin:0}.carddesc{font-size:11px;color:var(--muted);margin-top:5px}.chartcard{min-height:270px}.chartwrap{margin-top:20px;height:170px}.chartwrap svg{width:100%;height:100%;overflow:visible}.chartlegend{display:flex;gap:20px;margin-top:12px;color:#8b9ab0;font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.modulepage{display:none}.modulepage.active{display:block}.module-intro{margin-bottom:20px}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.orvcard{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:18px;margin:14px 0}.orvhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.orvhead h2{font:600 14px Manrope;margin:0}.orvhead p{font-size:11px;color:var(--muted);margin:5px 0 0}.orvhead-actions{display:flex;gap:8px;flex-wrap:wrap}.orvtable{width:100%;min-width:560px;border-collapse:collapse}.orvtable th,.orvtable td{text-align:left;padding:11px 9px;border-bottom:1px solid #263449;font-size:12px;color:#bdc9da;vertical-align:middle}.orvtable th{font-size:10px;color:#8393aa;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.orvtable td strong{color:#eaf0fa}.orvtable button{background:#1b2a40;border:1px solid #34465a;color:#cbd7e8;border-radius:6px;padding:5px 8px;margin-right:4px;font-size:11px}.orvwrap{overflow:auto}.orvempty{padding:26px;text-align:center;color:#8b9bb1;border:1px dashed #34465a;border-radius:10px;font-size:12px}.status{display:inline-block;background:#1a2c43;color:#b9c9ff;padding:4px 8px;border-radius:20px;font-size:10px}.status.good{background:#16352f;color:#5fddb0}.status.warn{background:#3a3021;color:#eac67e}.status.bad{background:#3b222b;color:#ff9aaa}.toolbar-note{font-size:11px;color:#7f8ea5}
+.toast{position:fixed;bottom:22px;right:24px;background:#18283d;border:1px solid #344962;border-radius:10px;padding:13px 17px;color:#eaf0fa;font-size:12px;box-shadow:0 12px 30px #0005;display:none;z-index:200;max-width:min(420px,calc(100vw - 32px))}
+.modal-back{position:fixed;inset:0;z-index:120;background:#02060ddd;display:grid;place-items:center;padding:16px}.modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#111c2b;border:1px solid #2b3b52;border-radius:15px;padding:24px;color:#eaf0fa}.modal h2{font:700 18px Manrope;margin:0 0 8px}.modal .hint{color:var(--muted);font-size:12px;margin:0 0 18px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-field{min-width:0}.form-field.full{grid-column:1/-1}.modal label{display:block;font-size:11px;color:#91a0b7;margin:11px 0 5px}.modal input,.modal select,.modal textarea,.auth-card input,.auth-card select{box-sizing:border-box;width:100%;padding:11px 12px;background:#0b1422;color:#fff;border:1px solid #2b3b52;border-radius:8px;outline:none}.modal input:focus,.modal select:focus,.modal textarea:focus,.auth-card input:focus{border-color:#718cff}.modal textarea{min-height:84px;resize:vertical}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.error{color:#ff9aaa;font-size:12px;margin-top:12px;white-space:pre-wrap}
+.auth-overlay{position:fixed;inset:0;z-index:300;background:#090e18;display:grid;place-items:center;padding:20px;overflow:auto}.auth-card{width:min(440px,100%);background:#101927;border:1px solid #293950;border-radius:18px;padding:30px;box-shadow:0 24px 80px #0007}.auth-card h1{font:800 22px Manrope;letter-spacing:3px;margin:0}.auth-card p{color:#91a0b7;font-size:12px;line-height:1.6}.auth-card label{display:block;color:#91a0b7;font-size:11px;margin:12px 0 5px}.auth-card button{width:100%;margin-top:14px}.auth-link{background:none;border:0;color:#9eb0ff;margin-top:10px!important;padding:8px}.orvex-lock .sidebar,.orvex-lock .workspace{display:none}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{width:65px;padding:15px 7px}.brand{justify-content:center;padding:0 0 20px}.brandname,.nav-label,.navitem span:not(.ni),.sidebottom .navitem span:not(.ni){display:none}.navitem{justify-content:center;padding:12px 0}.ni{width:auto}.workspace{margin-left:65px}.topbar{padding:0 15px;height:62px}.search{width:135px}.topright{gap:7px}.org-switch{max-width:110px}.logout-btn{display:block;padding:7px 8px;font-size:10px}main{padding:22px 15px}.welcome{align-items:flex-start;flex-direction:column}.h1{font-size:22px}.metrics{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.value{font-size:20px}.module-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.topright .iconbtn{display:none}}
+@media(max-width:420px){.metrics{grid-template-columns:1fr}.search{width:105px}.value{font-size:21px}.topbar{padding:0 10px}}
+</style>
+</head>
+<body class="orvex-lock">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">O</div><div class="brandname">ORVEX<small>ENTERPRISE SYSTEMS</small></div></div>
+ <div class="nav-label">PANORAMICA</div>
+ <button class="navitem active" data-page="overview"><span class="ni">▦</span><span>Dashboard</span></button>
+ <div class="nav-label">COMMERCIALE</div>
+ <button class="navitem" data-page="sales"><span class="ni">♧</span><span>CRM e vendite</span></button>
+ <button class="navitem" data-page="procurement"><span class="ni">⇩</span><span>Acquisti e fornitori</span></button>
+ <div class="nav-label">OPERAZIONI</div>
+ <button class="navitem" data-page="inventory"><span class="ni">▣</span><span>Magazzino</span></button>
+ <button class="navitem" data-page="projects"><span class="ni">◫</span><span>Progetti e attività</span></button>
+ <div class="nav-label">AMMINISTRAZIONE</div>
+ <button class="navitem" data-page="finance"><span class="ni">◈</span><span>Finanza</span></button>
+ <button class="navitem" data-page="hr"><span class="ni">♙</span><span>Risorse umane</span></button>
+ <button class="navitem" data-page="documents"><span class="ni">▤</span><span>Documenti</span></button>
+ <button class="navitem" data-page="workflow"><span class="ni">✓</span><span>Approvazioni</span></button>
+ <div class="sidebottom"><div class="nav-label">SISTEMA</div><button class="navitem" data-page="admin"><span class="ni">⚙</span><span>Utenti e impostazioni</span></button><button class="navitem" data-page="platform" hidden><span class="ni">◆</span><span>Console piattaforma</span></button></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="crumb">Workspace / <strong id="crumb">Dashboard</strong></div><div class="topright"><input class="search" id="search" placeholder="⌕  Cerca nel modulo..."><button class="iconbtn" id="notifyBtn" title="Notifiche">♧</button><div class="avatar" id="avatar">OR</div></div></header>
+<main>
+<section id="overview" class="modulepage active"><div id="overview-content"></div></section>
+<section id="sales" class="modulepage"></section>
+<section id="procurement" class="modulepage"></section>
+<section id="inventory" class="modulepage"></section>
+<section id="projects" class="modulepage"></section>
+<section id="finance" class="modulepage"></section>
+<section id="hr" class="modulepage"></section>
+<section id="documents" class="modulepage"></section>
+<section id="workflow" class="modulepage"></section>
+<section id="admin" class="modulepage"></section>
+<section id="platform" class="modulepage"></section>
+</main></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="./app.js?v=20261129-logoutfix-16"></script>
+</body></html>
