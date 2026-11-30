@@ -1,6 +1,6 @@
 # ORVEX database migrations
 
-The numbered SQL files in this directory were captured from the applied migration history of Supabase project `gumdmiqarhbcsjqhimei` on 28 November 2026.
+The numbered SQL files in this directory were captured from the applied migration history of Supabase project `gumdmiqarhbcsjqhimei` between 28 and 30 November 2026.
 
 Apply them in ascending timestamp order to reproduce the current database from a fresh project. The first file is the initial schema; subsequent files add enterprise modules, tenant/role security, private document storage, inventory and commercial workflows, approvals, and purchase receiving.
 
