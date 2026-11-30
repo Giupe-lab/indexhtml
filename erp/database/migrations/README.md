@@ -65,4 +65,4 @@ The authoritative applied state is the migration history in the dedicated Supaba
 
 34. `20261130125509_recalculate_invoice_payments_on_move.sql` (temporary migration; superseded by migration 35 below).
 
-35. `20261130131000_remove_duplicate_stock_payment_triggers.sql` (removes the duplicate trigger path; the existing validated RPC workflows remain authoritative).
+35. `20261130125719_remove_duplicate_stock_payment_triggers.sql` (removes the duplicate trigger path; the existing validated RPC workflows remain authoritative).
