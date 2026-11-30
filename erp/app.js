@@ -36,12 +36,13 @@ async function renderConf(c,host){let data=await rows(c.table);host.innerHTML='<
 async function editor(c,host,row,data,draw){
  const relationTables={department_id:'departments',project_id:'projects',customer_id:'customers',supplier_id:'suppliers',warehouse_id:'warehouses',product_id:'products',invoice_id:'sales_invoices',quote_id:'sales_quotes',sales_order_id:'sales_orders'};
  const relationLabels={departments:r=>r.name,projects:r=>r.name,customers:r=>r.company_name?r.name+' · '+r.company_name:r.name,suppliers:r=>r.name,warehouses:r=>r.code+' · '+r.name,products:r=>r.sku?r.sku+' · '+r.name:r.name,sales_invoices:r=>r.invoice_number,sales_quotes:r=>r.quote_number,sales_orders:r=>r.order_number};
- const lineCfg={
+ let lineCfg={
   sales_quotes:{table:'sales_quote_items',parent:'quote_id',price:'unit_price',title:'Righe preventivo'},
   sales_orders:{table:'sales_order_items',parent:'order_id',price:'unit_price',title:'Righe ordine'},
   sales_invoices:{table:'sales_invoice_items',parent:'invoice_id',price:'unit_price',title:'Righe fattura'},
   purchase_orders:{table:'purchase_order_items',parent:'purchase_order_id',price:'unit_cost',title:'Righe acquisto'}
  }[c.table]||null;
+ if(row&&row.status!=='draft')lineCfg=null;
  const relations={};for(const [field,table] of Object.entries(relationTables)){if(c.fields.some(f=>f[0]===field))relations[field]=await rows(table);}
  const existingLines=[];
  if(lineCfg&&!relations.product_id)relations.product_id=await rows('products');
@@ -78,7 +79,7 @@ async function editor(c,host,row,data,draw){
   values.organization_id=org.id;
   if(['deals','finance_transactions','sales_quotes','sales_orders','sales_invoices','invoice_payments','stock_movements','purchase_orders'].includes(c.table))values.created_by=user.id;
   const lines=lineCfg?back._readLines():[];
-  if(lineCfg){const totals=back._recalc();Object.assign(values,totals);if(!lines.length){$('#re',back).textContent='Inserisci almeno una riga nel documento.';return;}}
+  const targetStatus=values.status;if(lineCfg){const totals=back._recalc();Object.assign(values,totals);values.status='draft';if(!lines.length){$('#re',back).textContent='Inserisci almeno una riga nel documento.';return;}}
   try{
    let savedId=row?.id;
    if(row){const {error}=await db.from(c.table).update(values).eq('id',row.id).eq('organization_id',org.id);if(error)throw error;}
@@ -88,6 +89,7 @@ async function editor(c,host,row,data,draw){
     const {error:insertError}=await db.from(lineCfg.table).insert(payload);if(insertError)throw insertError;
     if(row){const {error:deleteError}=await db.from(lineCfg.table).delete().eq('organization_id',org.id).eq(lineCfg.parent,savedId).neq('id','00000000-0000-0000-0000-000000000000');if(deleteError)throw deleteError;
      const {error:reinsertError}=await db.from(lineCfg.table).insert(payload);if(reinsertError)throw reinsertError;}
+    if(targetStatus&&targetStatus!=='draft'){const {error:statusError}=await db.from(c.table).update({status:targetStatus}).eq('id',savedId).eq('organization_id',org.id);if(statusError)throw statusError;}
    }
    back.remove();await refresh(page);
   }catch(x){$('#re',back).textContent=x.message;}
