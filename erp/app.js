@@ -44,6 +44,7 @@ async function editor(c,host,row,data,draw){
  }[c.table]||null;
  const relations={};for(const [field,table] of Object.entries(relationTables)){if(c.fields.some(f=>f[0]===field))relations[field]=await rows(table);}
  const existingLines=[];
+ if(lineCfg&&!relations.product_id)relations.product_id=await rows('products');
  if(lineCfg&&row){const {data,error}=await db.from(lineCfg.table).select('*').eq('organization_id',org.id).eq(lineCfg.parent,row.id).order('id');if(error)throw error;existingLines.push(...(data||[]));}
  const fields=c.fields.map(f=>{const [k,label,type,required]=f;let input='';
   if(type==='select'){let opts='';if(relationTables[k])opts=relations[k].map(r=>'<option value="'+esc(r.id)+'" '+(row?.[k]===r.id?'selected':'')+'>'+esc(relationLabels[relationTables[k]](r))+'</option>').join('');else opts=String(f[3]||'').split(',').filter(Boolean).map(x=>'<option value="'+x+'" '+(String(row?.[k]??'')===x?'selected':'')+'>'+esc(labels[x]||x)+'</option>').join('');input='<select name="'+k+'" '+(required?'required':'')+'>'+(relationTables[k]?'<option value="">Seleziona…</option>':'')+opts+'</select>';}
