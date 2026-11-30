@@ -1,33 +1,34 @@
 # ORVEX ERP — Enterprise Management Platform
 
-ORVEX is a multi-tenant ERP showcase product in the Nexora portfolio.
+ORVEX is a multi-tenant ERP showcase product in the NEXORA portfolio.
 
-## Live application
-- Responsive enterprise dashboard with the approved dark navy / indigo / green visual system.
-- Supabase Auth email/password sign-up and sign-in.
-- First-login organization creation with owner membership.
-- Live CRUD modules: CRM customers and opportunities; finance transactions; sales quotes, orders, invoices and invoice payments; inventory products, suppliers, warehouses, stock movements and purchase orders; projects and tasks; HR departments and employee directory.
-- Overview KPIs and analytics are calculated from the signed-in organization's records.
-- Organization-scoped Row Level Security on all tenant data tables.
+## Implemented application
+- Responsive enterprise dashboard with dark navy / indigo / green design system.
+- Supabase Auth email/password registration and sign-in, plus first-workspace creation.
+- Tenant-scoped CRM: customers and sales opportunities.
+- Finance register with income/expense tracking and customer/supplier links.
+- Sales documents: quotes, customer orders and invoices, including editable product/service lines, quantities, unit prices, VAT rates and automatic document totals.
+- Invoice payment register with database automation for paid / partially paid / overdue status and amount-paid totals.
+- Inventory: product catalog, suppliers, warehouses, stock movements and purchase orders with product lines.
+- Database stock automation: receipts increase stock, issues reduce stock, and an adjustment sets the counted on-hand balance; warehouse and product totals are recalculated.
+- Projects and tasks; HR departments and employee directory.
+- Company profile settings (legal name, tax/VAT identifiers, PEC, contacts, address, currency and timezone).
+- Organization-level Row Level Security and role-aware database policies on tenant tables.
 
 ## Architecture
 - `index.html`: application shell and design system.
 - `app.js`: browser application, Supabase client, authentication and module workflows.
-- `database/schema.sql`: complete initial schema for a fresh ORVEX database.
-- `database/migrations/20261128_tenant_hardening.sql`: security and onboarding changes applied to the ORVEX Supabase project.
+- `database/schema.sql`: initial schema reference.
+- `database/migrations/`: database hardening and tenant policy migrations.
+- Dedicated Supabase project: `gumdmiqarhbcsjqhimei` (Europe / Ireland).
 
-## Backend
-Dedicated Supabase project: `gumdmiqarhbcsjqhimei` (EU West, Ireland).
-Only the public publishable key is used by the browser. The service-role key is never included in client code.
-All tenant tables have RLS enabled. The organization bootstrap function is SECURITY INVOKER and its inserts are constrained by RLS.
-
-## Current scope and limitations
-- The configured record registers support create, read, update and delete for customers, opportunities, transactions, products, suppliers, warehouses, stock movements, purchase orders, quotes, sales orders, invoices, invoice payments, projects, tasks, departments and employees.
-- Sales and purchasing headers are manageable; detailed line-item editors, document generation and stock-posting automation are still outstanding.
-- HR now includes organization-scoped CRUD for departments and employee records, including employment type, status, role, dates and department assignment. Employee account invitations and leave/attendance workflows remain to be completed.
-- Finance is an operational transaction register, not certified accounting or electronic invoicing.
-- Authentication email confirmation and the production redirect allow-list must be configured for the published Pages URL before external onboarding.
-- This is an active product build, not yet certified for production use with sensitive company data. Before commercial launch, complete line-item workflows, role-level authorization, invitations, audit logs, backups, validation, privacy/compliance review and end-to-end testing.
+## Security and production readiness
+- The browser uses only the Supabase publishable key; no service-role key is embedded in client code.
+- RLS is enabled on all public tenant tables. Role checks are enforced by database policies for sensitive workflows.
+- Finance is an operational register, not certified accounting, tax advice or Italian electronic invoicing (SDI).
+- Before commercial production with customer data, still complete real browser end-to-end testing (registration, tenant isolation, every CRUD workflow, document lifecycle and mobile), implement secure user invitations and document storage/download, add automated audit events and backups/restore verification, and complete privacy/GDPR and legal review.
+- Supabase Auth leaked-password protection is currently disabled and must be enabled in the Supabase Auth password-security settings before external customer onboarding.
+- Confirm the GitHub Pages publishing branch and configure Supabase Auth redirect URLs for the final public domain before launch.
 
 ## Development
-Open `index.html` through the published GitHub Pages URL. The Supabase client dependency is pinned to version 2.49.1.
+Open `index.html` through the configured GitHub Pages URL. The Supabase JS dependency is pinned to version 2.49.1.
