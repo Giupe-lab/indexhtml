@@ -1,0 +1,22 @@
+name: Package KLYRO CRM
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crm/**'
+      - '.github/workflows/package-klyro.yml'
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Codester ZIP
+        run: |
+          mkdir -p dist
+          cd crm
+          zip -j ../dist/KLYRO-CRM-v1.0.0.zip index.html README.md CHANGELOG.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KLYRO-CRM-Codester-Package
+          path: dist/KLYRO-CRM-v1.0.0.zip
+          retention-days: 30
