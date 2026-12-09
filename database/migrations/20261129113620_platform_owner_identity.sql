@@ -9,7 +9,7 @@ alter table private.platform_owners enable row level security;
 revoke all on private.platform_owners from public, anon, authenticated;
 
 insert into private.platform_owners (user_id)
-values ('f2525d39-e7c8-43af-8e8e-1c9fc7d5e002'::uuid)
+values ('REPLACE_WITH_YOUR_AUTH_USER_UUID'::uuid)
 on conflict (user_id) do nothing;
 
 create or replace function public.is_platform_owner()

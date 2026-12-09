@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
-const db = createClient('https://gumdmiqarhbcsjqhimei.supabase.co','sb_publishable_wQuEEHXZFkqf6U9rXGDvEw_QyV9MhvV');
+const db = createClient('https://YOUR_PROJECT_REF.supabase.co','YOUR_SUPABASE_PUBLISHABLE_KEY');
 let user=null, org=null, role=null, memberships=[], page='overview', filter='', toastTimer=null, platformOwner=false;
 const $ = (s,root=document) => root.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
