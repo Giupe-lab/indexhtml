@@ -1,4 +1,4 @@
-# NEXORA CRM — Customer Management Dashboard
+# KLYRO CRM — Customer Management Dashboard
 
 A responsive, standalone CRM dashboard template for freelancers, small businesses and service teams.
 
