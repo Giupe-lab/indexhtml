@@ -57,7 +57,7 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 
 ## Platform ownership and isolation
 
-- Nexora is the single owning business/brand for ORVEX; the product owner is not a separate company workspace.
+- ORVEX is managed as an independent product; the global Platform Owner identity is separate from customer workspaces.
 - The global Platform Owner identity is stored in the non-exposed `private.platform_owners` table and seeded to the verified initial account UID. Workspace roles (such as `owner`) remain separate.
 - `public.is_platform_owner()` is a read-only `SECURITY INVOKER` identity check, executable only by authenticated users; it returns a boolean.
 - The private owner table has RLS with a self-row `SELECT` policy; client roles have no write privileges. The table is not in the exposed API schema.
