@@ -3,20 +3,83 @@ on:
   push:
     branches: [main]
     paths:
-      - 'crm/**'
-      - '.github/workflows/package-klyro.yml'
+      - "crm/**"
+      - ".github/workflows/package-klyro.yml"
+  pull_request:
+    paths:
+      - "crm/**"
+      - ".github/workflows/package-klyro.yml"
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build Codester ZIP
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check KLYRO JavaScript syntax
+        run: node --input-type=module --check < crm/app.js
+      - name: Run KLYRO static smoke checks
+        run: node crm/scripts/smoke-check.mjs
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Test buyer migration on a fresh Supabase database
+        shell: bash
         run: |
-          mkdir -p dist
-          cd crm
-          zip -j ../dist/KLYRO-CRM-v1.0.0.zip index.html README.md CHANGELOG.md
+          mkdir -p supabase
+          printf 'project_id = "klyro-ci"\n' > supabase/config.toml
+          supabase start
+          eval "$(supabase status -o env)"
+          test -n "$DB_URL"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f crm/supabase/migrations/20261210131803_klyro_cloud_setup.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            v_rls_tables integer;
+            v_policy_count integer;
+            v_security_definer boolean;
+          BEGIN
+            SELECT count(*) INTO v_rls_tables
+            FROM pg_tables
+            WHERE schemaname = 'public'
+              AND tablename LIKE 'klyro_%'
+              AND rowsecurity;
+            IF v_rls_tables <> 5 THEN
+              RAISE EXCEPTION 'Expected RLS on 5 KLYRO tables, found %', v_rls_tables;
+            END IF;
+            SELECT count(*) INTO v_policy_count
+            FROM pg_policies
+            WHERE schemaname = 'public'
+              AND tablename LIKE 'klyro_%';
+            IF v_policy_count < 10 THEN
+              RAISE EXCEPTION 'Expected at least 10 KLYRO RLS policies, found %', v_policy_count;
+            END IF;
+            SELECT prosecdef INTO v_security_definer
+            FROM pg_proc
+            WHERE oid = 'public.klyro_create_workspace(text)'::regprocedure;
+            IF v_security_definer IS DISTINCT FROM false THEN
+              RAISE EXCEPTION 'KLYRO workspace function must not be SECURITY DEFINER';
+            END IF;
+            IF has_table_privilege('anon', 'public.klyro_contacts', 'SELECT') THEN
+              RAISE EXCEPTION 'Anonymous role must not read KLYRO contacts';
+            END IF;
+            IF NOT has_table_privilege('authenticated', 'public.klyro_contacts', 'SELECT') THEN
+              RAISE EXCEPTION 'Authenticated role must have KLYRO contact SELECT grant';
+            END IF;
+          END $$;
+          SQL
+          supabase stop --no-backup
+      - name: Build KLYRO Codester package
+        run: |
+          mkdir -p dist/KLYRO-CRM/supabase/migrations
+          cp crm/index.html crm/app.js crm/demo.html crm/README.md crm/INSTALLATION_GUIDE.md crm/CHANGELOG.md dist/KLYRO-CRM/
+          cp crm/supabase/migrations/*.sql dist/KLYRO-CRM/supabase/migrations/
+          cd dist
+          zip -qr KLYRO-CRM-v1.1.0.zip KLYRO-CRM
       - uses: actions/upload-artifact@v4
         with:
           name: KLYRO-CRM-Codester-Package
-          path: dist/KLYRO-CRM-v1.0.0.zip
+          path: dist/KLYRO-CRM-v1.1.0.zip
           retention-days: 30
