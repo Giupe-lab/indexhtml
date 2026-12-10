@@ -34,7 +34,7 @@ jobs:
           printf 'project_id = "klyro-ci"\n' > supabase/config.toml
           supabase start
           eval "$(supabase status -o env)"
-          export DB_URL API_URL ANON_KEY
+          export DB_URL API_URL ANON_KEY PUBLISHABLE_KEY
           test -n "$DB_URL"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f crm/supabase/migrations/20261210131803_klyro_cloud_setup.sql
           echo "Fresh Supabase migration applied; starting authenticated tenant tests"
