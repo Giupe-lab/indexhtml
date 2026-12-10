@@ -23,7 +23,7 @@ check(js.includes("klyro_create_workspace") && js.includes("klyro_contacts") && 
 check(!/localStorage\.(getItem|setItem|removeItem)/.test(js), 'Cloud CRM records are not stored directly in browser localStorage');
 check(!/service_role|sb_secret_|SUPABASE_SERVICE_ROLE/i.test(js), 'No service-role or secret key is used in the browser');
 check(demo.includes('localStorage') && demo.includes('Restore sample data'), 'Separate public demo keeps fictional sample data locally');
-check((sql.match(/enable row level security/gi) || []).length === 5, 'RLS is enabled on all five KLYRO tables');
+check((sql.match(/enable row level security/gi) || []).length === 4, 'RLS is enabled on all four KLYRO tables');
 check((sql.match(/create policy/gi) || []).length >= 10, 'Tenant-scoped RLS policies are defined');
 check(sql.includes('security invoker') && !/security definer/i.test(sql), 'Workspace bootstrap function uses invoker privileges');
 check(sql.includes('on delete set null (contact_id)'), 'Task and activity links are constrained to the same workspace');
