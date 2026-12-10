@@ -41,7 +41,7 @@ The migration is intended for a new KLYRO installation in the buyer's Supabase p
 
 ## 5. Configure the application
 
-Open `index.html` and find these two constants near the top of `app.js`:
+Open `app.js` and find these two constants near the top:
 
 ```js
 const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
