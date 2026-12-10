@@ -45,12 +45,12 @@ The frontend uses Supabase JS 2.49.1 from the esm.sh CDN. An internet connection
 
 ## 4. Apply the database migrations
 
-The current database is built from 36 SQL migration files in `database/migrations/`. Apply every file in the exact order shown in `database/migrations/README.md` inside the buyer package. The additional tenant-security migration, `20261128_tenant_hardening.sql`, appears as the final item in that ordered list and must be applied after the preceding migrations.
+The buyer package contains 37 ordered SQL migration files in `database/migrations/`. Apply every file in the exact order shown in `database/migrations/README.md` inside the buyer package, including the final tenant-security migration `20261128_tenant_hardening.sql`.
 
 1. Open the new project's **SQL Editor**.
 2. Open the first migration file in the source package.
 3. Copy its complete contents into a new SQL query and run it.
-4. Continue with every migration in the exact ascending order listed in `database/migrations/README.md`.
+4. Continue with every migration in the exact order listed in `database/migrations/README.md`.
 5. Wait for each migration to finish successfully before running the next one.
 6. If any migration fails, stop. Do not skip it or continue with later files. Save the full error message and resolve the cause before proceeding.
 
