@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${API_URL:?Supabase API_URL is missing}"
-: "${ANON_KEY:?Supabase ANON_KEY is missing}"
+API_URL="${API_URL:-http://127.0.0.1:54321}"
+API_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-}}"
+: "${API_KEY:?Supabase API key is missing}"
 
 OWNER_EMAIL="klyro-owner@example.test"
 OTHER_EMAIL="klyro-other@example.test"
@@ -11,7 +12,7 @@ PASSWORD="Klyro-QA-2026!Secure"
 signup() {
   local email="$1"
   curl --max-time 25 -fsS -X POST "$API_URL/auth/v1/signup" \
-    -H "apikey: $ANON_KEY" \
+    -H "apikey: $API_KEY" \
     -H "Content-Type: application/json" \
     -d "{\"email\":\"$email\",\"password\":\"$PASSWORD\"}"
 }
@@ -23,7 +24,7 @@ OWNER_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["user"]["id"
 
 echo "Creating owner workspace"
 WORKSPACE_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/rpc/klyro_create_workspace" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"p_name":"KLYRO QA Workspace"}')"
@@ -31,7 +32,7 @@ WORKSPACE_ID="$(python3 -c 'import json,sys; x=json.load(sys.stdin); print(x if 
 
 echo "Inserting a contact"
 CONTACT_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/klyro_contacts" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
@@ -40,7 +41,7 @@ CONTACT_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])'
 
 echo "Inserting a follow-up task"
 TASK_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/klyro_tasks" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
@@ -49,7 +50,7 @@ TASK_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' <<
 
 echo "Checking owner read access"
 OWNER_ROWS="$(curl --max-time 25 -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN")"
 OWNER_COUNT="$(python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' <<< "$OWNER_ROWS")"
 [[ "$OWNER_COUNT" == "1" ]] || { echo "Owner should read one contact, got $OWNER_COUNT"; exit 1; }
@@ -61,14 +62,14 @@ OTHER_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["user"]["id"
 
 echo "Checking cross-workspace read isolation"
 OTHER_ROWS="$(curl --max-time 25 -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OTHER_TOKEN")"
 OTHER_COUNT="$(python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' <<< "$OTHER_ROWS")"
 [[ "$OTHER_COUNT" == "0" ]] || { echo "Cross-workspace leak: other user read $OTHER_COUNT contacts"; exit 1; }
 
 echo "Checking cross-workspace insert rejection"
 INSERT_RESPONSE="$(curl --max-time 25 -sS -w '\n%{http_code}' -X POST "$API_URL/rest/v1/klyro_contacts" \
-  -H "apikey: $ANON_KEY" \
+  -H "apikey: $API_KEY" \
   -H "Authorization: Bearer $OTHER_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
