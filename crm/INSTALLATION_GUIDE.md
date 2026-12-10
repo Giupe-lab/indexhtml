@@ -35,7 +35,7 @@ A Supabase free plan may be sufficient for light use, subject to the provider's 
 1. Open the project's **SQL Editor**.
 2. Open the included file `supabase/migrations/20261210131803_klyro_cloud_setup.sql`.
 3. Copy the complete SQL file into a new SQL query and run it once.
-4. Confirm the query completes successfully. The migration creates five KLYRO tables and enables RLS on each one.
+4. Confirm the query completes successfully. The migration creates four KLYRO tables and enables RLS on each one.
 
 The migration is intended for a new KLYRO installation in the buyer's Supabase project. Do not run it repeatedly or against an existing KLYRO database without reviewing the schema first.
 
