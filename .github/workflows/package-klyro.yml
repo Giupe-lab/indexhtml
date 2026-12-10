@@ -21,6 +21,8 @@ jobs:
         run: node --input-type=module --check < crm/app.js
       - name: Run KLYRO static smoke checks
         run: node crm/scripts/smoke-check.mjs
+      - name: Check KLYRO cloud smoke test script
+        run: bash -n crm/scripts/e2e-cloud-smoke.sh
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
