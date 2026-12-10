@@ -2,7 +2,7 @@ name: Generate KLYRO migration filename
 on:
   push:
     paths:
-      - ".github/workflows/generate-klyro-migration.yml"
+      - "crm/**"
 jobs:
   generate:
     runs-on: ubuntu-latest
