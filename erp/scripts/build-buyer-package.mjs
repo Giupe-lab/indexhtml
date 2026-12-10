@@ -4,7 +4,10 @@ const src='erp', out='dist/orvex-erp';
 rmSync('dist',{recursive:true,force:true}); mkdirSync(out,{recursive:true});
 const copy=(a,b)=>cpSync(a,join(out,b),{recursive:true});
 copy(join(src,'app.html'),'index.html'); copy(join(src,'demo.html'),'demo.html');
-copy(join(src,'USER_GUIDE.md'),'USER_GUIDE.md'); copy(join(src,'BUYER_INSTALLATION_GUIDE.md'),'INSTALLATION_GUIDE.md');
+copy(join(src,'USER_GUIDE.md'),'USER_GUIDE.md'); copy(join(src,'BUYER_INSTALLATION_GUIDE.md'),'INSTALLATION_GUIDE.md'); copy(join(src,'QA_CHECKLIST.md'),'QA_CHECKLIST.md');
+let qa=readFileSync(join(out,'QA_CHECKLIST.md'),'utf8').replace(/Nexora|NEXORA|nexora/g,'ORVEX');
+qa=qa.replace('designated ORVEX owner account','designated buyer owner account');
+writeFileSync(join(out,'QA_CHECKLIST.md'),qa);
 copy(join(src,'database/migrations'),'database/migrations');
 let app=readFileSync(join(src,'app.js'),'utf8');
 const config=/createClient\('https:\/\/[^']+','sb_publishable_[^']+'\)/;
@@ -53,5 +56,5 @@ writeFileSync(join(out,'README.md'), [
 ].join('\\n'));
 
 const files=[]; const walk=d=>{for(const x of readdirSync(d,{withFileTypes:true})){const p=join(d,x.name); if(x.isDirectory())walk(p);else files.push(p)}}; walk(out);
-for(const f of files){const s=readFileSync(f,'utf8'); for(const token of ['gumdmiqarhbcsjqhimei','f2525d39-e7c8-43af-8e8e-1c9fc7d5e002','sb_publishable_']) if(s.includes(token)) throw Error('Seller-specific value remains in '+f);}
+for(const f of files){const s=readFileSync(f,'utf8'); for(const token of ['gumdmiqarhbcsjqhimei','f2525d39-e7c8-43af-8e8e-1c9fc7d5e002','sb_publishable_','Nexora','NEXORA','nexora']) if(s.includes(token)) throw Error('Seller-specific value remains in '+f);}
 console.log('Prepared sanitized buyer package with '+migrations.length+' migrations and '+files.length+' files.');
