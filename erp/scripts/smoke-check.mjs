@@ -69,6 +69,9 @@ if (!publicFunctionDefaults.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN 
 else pass('PUBLIC EXECUTE is revoked for existing and future public functions');
 
 if (!demo.includes('AMBIENTE DEMO') || !demo.includes('dati interamente fittizi') || !demo.includes('Nessuna informazione viene inviata o salvata su server')) fail('public demo is missing clear simulated-data disclosure');
+const codesterDemoLink = 'https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo';
+if (!demo.includes('href="' + codesterDemoLink + '"') || demo.includes('?ref=giuseppedattilo?ref=')) fail('public demo Codester purchase link is malformed');
+else pass('Public demo Codester purchase link is valid');
 const demoNavPages = [...demo.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]);
 const demoSectionIds = [...demo.matchAll(/<section class="page[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
 if (demoNavPages.length !== demoSectionIds.length || !demoNavPages.every((id) => demoSectionIds.includes(id))) fail('public demo navigation does not match its module sections');
