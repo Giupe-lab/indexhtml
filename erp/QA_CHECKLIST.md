@@ -46,6 +46,7 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 
 - [ ] Register a new account and complete email confirmation.
 - [ ] Sign in, create a workspace, and verify that the default warehouse and company settings are created.
+- [x] Rolled-back authenticated onboarding regression (2026-12-10): `create_organization()` created the workspace, owner membership, default warehouse and EUR/Europe-Rome company settings under the authenticated role; all fixture changes were rolled back.
 - [ ] Sign out and sign back in.
 - [ ] Request a password reset, follow the email link, and set a new password.
 - [ ] Create a second workspace and switch between workspaces.
