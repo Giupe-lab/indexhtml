@@ -1,5 +1,5 @@
 -- ORVEX ERP tenant hardening migration (2026-11-28)
--- Run against the initial ORVEX ERP schema only.
+-- Run after the enterprise schema migrations. Preserve complete workspace provisioning.
 alter table public.organizations add column if not exists created_by uuid references auth.users(id) on delete set null;
 create index if not exists organization_members_user_id_idx on public.organization_members(user_id);
 create index if not exists customers_organization_id_idx on public.customers(organization_id);
@@ -24,6 +24,8 @@ begin
  if v_name is null or length(v_name)<2 or length(v_name)>120 then raise exception 'Organization name must contain 2 to 120 characters'; end if;
  insert into public.organizations(name,slug,created_by) values(v_name,regexp_replace(lower(v_name),'[^a-z0-9]+','-','g')||'-'||left(gen_random_uuid()::text,8),v_user_id) returning id into v_org_id;
  insert into public.organization_members(organization_id,user_id,role) values(v_org_id,v_user_id,'owner');
+ insert into public.warehouses(organization_id,code,name,is_default) values(v_org_id,'MAIN','Magazzino principale',true);
+ insert into public.company_settings(organization_id,legal_name,currency,timezone) values(v_org_id,v_name,'EUR','Europe/Rome');
  return v_org_id;
 end; $$;
 revoke all on function public.create_organization(text) from public;
