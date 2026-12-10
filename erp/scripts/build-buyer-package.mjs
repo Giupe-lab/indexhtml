@@ -53,7 +53,7 @@ writeFileSync(join(out,'README.md'), [
   '',
   'Create a dedicated Supabase project, apply all migrations, configure the Project URL and publishable key in app.js, configure Auth/SMTP/HTTPS, register and confirm the first user, run the Platform Owner bootstrap SQL, then complete manual acceptance tests. This is not certified accounting or Italian SDI e-invoicing software. Never expose a secret/service-role key in browser files.',
   ''
-].join('\\n'));
+].join('\n'));
 
 const files=[]; const walk=d=>{for(const x of readdirSync(d,{withFileTypes:true})){const p=join(d,x.name); if(x.isDirectory())walk(p);else files.push(p)}}; walk(out);
 for(const f of files){const s=readFileSync(f,'utf8'); for(const token of ['gumdmiqarhbcsjqhimei','f2525d39-e7c8-43af-8e8e-1c9fc7d5e002','sb_publishable_','Nexora','NEXORA','nexora']) if(s.includes(token)) throw Error('Seller-specific value remains in '+f);}
