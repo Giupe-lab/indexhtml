@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "\${API_URL:?Supabase API_URL is missing}"
-: "\${ANON_KEY:?Supabase ANON_KEY is missing}"
+: "${API_URL:?Supabase API_URL is missing}"
+: "${ANON_KEY:?Supabase ANON_KEY is missing}"
 
 OWNER_EMAIL="klyro-owner@example.test"
 OTHER_EMAIL="klyro-other@example.test"
@@ -65,7 +65,7 @@ INSERT_RESPONSE="$(curl -sS -w '\n%{http_code}' -X POST "$API_URL/rest/v1/klyro_
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
   -d "{\"workspace_id\":\"$WORKSPACE_ID\",\"name\":\"Unauthorized Contact\",\"status\":\"Lead\",\"created_by\":\"$OTHER_ID\"}")"
-INSERT_STATUS="\${INSERT_RESPONSE##*$'\n'}"
+INSERT_STATUS="${INSERT_RESPONSE##*$'\n'}"
 if [[ "$INSERT_STATUS" == "200" || "$INSERT_STATUS" == "201" ]]; then
   echo "Cross-workspace insert unexpectedly succeeded"
   exit 1
