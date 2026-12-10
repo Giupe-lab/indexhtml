@@ -1,6 +1,6 @@
 # ORVEX ERP — Enterprise Management Platform
 
-ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant web application: every company works in its own workspace, and database access is scoped to the authenticated organization.
+ORVEX is an independent ERP product. It is built as a multi-tenant web application: every company works in its own workspace, and database access is scoped to the authenticated organization.
 
 ## Application
 
