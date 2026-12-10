@@ -36,19 +36,22 @@ guide=guide.replace('The current database is built from the 35 timestamped files
 guide=guide.replace('3. Create the first company workspace when prompted.','3. Run `database/bootstrap_platform_owner.sql` in Supabase SQL Editor, replacing the example email with the exact confirmed email of the first administrator.\n4. Create the first company workspace when prompted.');
 guide=guide.replace('4. Check the company profile and default warehouse.','5. Check the company profile and default warehouse.').replace('5. Add a second test user and invite them with a restricted role.','6. Add a second test user and invite them with a restricted role.').replace('6. Confirm that each user sees only the workspace and functions allowed by their role.','7. Confirm that each user sees only the workspace and functions allowed by their role.');
 writeFileSync(join(out,'INSTALLATION_GUIDE.md'),guide);
-writeFileSync(join(out,'README.md'),`# ORVEX ERP — Buyer Package
+writeFileSync(join(out,'README.md'), [
+  '# ORVEX ERP — Buyer Package',
+  '',
+  'Self-hosted source package. Configure your own Supabase project before launch.',
+  '',
+  '- index.html: authenticated app entry point.',
+  '- app.js: frontend logic; replace the two Supabase placeholders.',
+  '- demo.html: standalone fictional-data demo.',
+  '- database/migrations/: ordered database setup.',
+  '- database/bootstrap_platform_owner.sql: assigns the first buyer administrator.',
+  '- INSTALLATION_GUIDE.md and USER_GUIDE.md: deployment and usage.',
+  '',
+  'Create a dedicated Supabase project, apply all migrations, configure the Project URL and publishable key in app.js, configure Auth/SMTP/HTTPS, register and confirm the first user, run the Platform Owner bootstrap SQL, then complete manual acceptance tests. This is not certified accounting or Italian SDI e-invoicing software. Never expose a secret/service-role key in browser files.',
+  ''
+].join('\\n'));
 
-Self-hosted source package. Configure your own Supabase project before launch.
-
-- `index.html`: authenticated app entry point.
-- `app.js`: frontend logic; replace the two Supabase placeholders.
-- `demo.html`: standalone fictional-data demo.
-- `database/migrations/`: ordered database setup.
-- `database/bootstrap_platform_owner.sql`: assigns the first buyer administrator.
-- `INSTALLATION_GUIDE.md` and `USER_GUIDE.md`: deployment and usage.
-
-Create a dedicated Supabase project, apply all migrations, configure the Project URL and publishable key in app.js, configure Auth/SMTP/HTTPS, register and confirm the first user, run the Platform Owner bootstrap SQL, then complete manual acceptance tests. This is not certified accounting or Italian SDI e-invoicing software. Never expose a secret/service-role key in browser files.
-`);
 const files=[]; const walk=d=>{for(const x of readdirSync(d,{withFileTypes:true})){const p=join(d,x.name); if(x.isDirectory())walk(p);else files.push(p)}}; walk(out);
 for(const f of files){const s=readFileSync(f,'utf8'); for(const token of ['gumdmiqarhbcsjqhimei','f2525d39-e7c8-43af-8e8e-1c9fc7d5e002','sb_publishable_']) if(s.includes(token)) throw Error('Seller-specific value remains in '+f);}
 console.log('Prepared sanitized buyer package with '+migrations.length+' migrations and '+files.length+' files.');
