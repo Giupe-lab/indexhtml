@@ -15,7 +15,7 @@ create table public.klyro_memberships (
   user_id uuid not null references auth.users(id) on delete cascade,
   role text not null default 'owner' check (role = 'owner'),
   created_at timestamptz not null default now(),
-  unique (workspace_id, user_id)
+  unique (user_id)
 );
 
 create table public.klyro_contacts (
@@ -276,6 +276,12 @@ begin
   end if;
   if v_name is null or char_length(v_name) < 2 or char_length(v_name) > 120 then
     raise exception 'Workspace name must contain 2 to 120 characters';
+  end if;
+  if exists (
+    select 1 from public.klyro_memberships m
+    where m.user_id = v_user_id
+  ) then
+    raise exception 'This account already has a KLYRO workspace';
   end if;
 
   insert into public.klyro_workspaces(name, created_by)
