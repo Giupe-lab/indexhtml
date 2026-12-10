@@ -2,7 +2,7 @@
 
 ORVEX is an independent ERP product. It is built as a multi-tenant web application: every company works in its own workspace, and database access is scoped to the authenticated organization.
 
-## Purchase ORVEX\n\n- Official Codester product page: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo?ref=giuseppedattilo\n\n## Application
+## Purchase ORVEX\n\n- Official Codester product page: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo\n\n## Application
 
 - Product landing page: https://giupe-lab.github.io/indexhtml/erp/ (public presentation page with feature overview and demo links).
 - Application URL: https://giupe-lab.github.io/indexhtml/erp/app.html
