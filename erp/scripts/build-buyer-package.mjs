@@ -20,7 +20,7 @@ let owner=readFileSync(ownerPath,'utf8');
 const seed=/insert into private\.platform_owners \(user_id\)[\s\S]*?on conflict \(user_id\) do nothing;\s*/;
 if(!seed.test(owner)) throw Error('Seller owner seed not found; refusing package');
 writeFileSync(ownerPath,owner.replace(seed,'-- Buyer assigns their own Platform Owner after creating the first Auth account.\n'));
-const migrations=readdirSync(join(out,'database/migrations')).filter(x=>x.endsWith('.sql')).sort();
+const migrations=readdirSync(join(out,'database/migrations')).filter(x=>x.endsWith('.sql')).sort((a,b)=>{if(a==='20261128_tenant_hardening.sql')return 1;if(b==='20261128_tenant_hardening.sql')return -1;return a.localeCompare(b);});
 writeFileSync(join(out,'database/migrations/README.md'),'# ORVEX ERP — Database setup\n\nApply every SQL migration below to a new, empty Supabase project, in this exact order. Run one file at a time; stop if any fails.\n\n'+migrations.map((x,i)=>(i+1)+'. `'+x+'`').join('\n')+'\n\nThe first registered user becomes workspace owner when creating the first workspace. Platform Owner is a separate optional global role and is not required for normal company use. Never put a secret/service-role key in browser code.\n');
 let guide=readFileSync(join(out,'INSTALLATION_GUIDE.md'),'utf8');
 guide=guide.replace('The current database is built from the 35 timestamped files in `database/migrations/`.','The current database is built from the ordered SQL files in `database/migrations/`, including the tenant-hardening migration. Apply every listed file in order.');
