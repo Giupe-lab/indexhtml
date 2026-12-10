@@ -1,6 +1,6 @@
 # ORVEX ERP — Productization Roadmap
 
-The product is developed and owned by Nexora. This roadmap is a living release plan; items are not considered complete until verified.
+ORVEX is managed as an independent product. This roadmap is a living release plan; items are not considered complete until verified.
 
 ## Product principles
 
