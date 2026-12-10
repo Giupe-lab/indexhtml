@@ -5,7 +5,11 @@ Product: ORVEX ERP — Enterprise Management Platform
 
 This guide is written for the person responsible for deploying ORVEX. ORVEX is a self-hosted web application source project, not a hosted subscription. The buyer supplies and controls the hosting and Supabase backend.
 
-## Product page\n\nPurchase ORVEX ERP and access product updates through its official Codester page: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo?ref=giuseppedattilo\n\n## 1. What you receive
+## Product page
+
+Purchase ORVEX ERP and access product updates through its official Codester page: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo
+
+## 1. What you receive
 
 The complete ORVEX source project, including:
 
@@ -41,7 +45,7 @@ The frontend uses Supabase JS 2.49.1 from the esm.sh CDN. An internet connection
 
 ## 4. Apply the database migrations
 
-The current database is built from the 35 timestamped files in `database/migrations/`.
+The current database is built from 36 SQL migration files in `database/migrations/`. Apply every file in the exact order shown in `database/migrations/README.md` inside the buyer package. The final file, `20261128_tenant_hardening.sql`, is an additional tenant-security migration and must also be applied.
 
 1. Open the new project's **SQL Editor**.
 2. Open the first migration file in the source package.
@@ -58,13 +62,13 @@ After the migrations finish, review the Supabase Database and Storage sections. 
 
 1. Open `app.js` in a code editor.
 2. Find the `createClient(...)` initialization near the top of the file.
-3. Replace the existing Project URL with your own Supabase Project URL.
-4. Replace the existing browser key with your own Supabase **publishable** key.
+3. Replace `YOUR_SUPABASE_PROJECT_URL` with your own Supabase Project URL.
+4. Replace `YOUR_SUPABASE_PUBLISHABLE_KEY` with your own Supabase **publishable** key.
 5. Save the file.
 
 The browser configuration must contain only the Project URL and publishable key. **Never paste a secret/service-role key into `app.js`, HTML, JavaScript, or any file served to visitors.**
 
-Before publishing, search the entire project for the seller's Supabase project URL and confirm that no seller project reference remains in application configuration.
+The buyer package is delivered with these two placeholders and does not contain the seller's Supabase project credentials. Before publishing, confirm that neither placeholder remains in `app.js`.
 
 ## 6. Configure Authentication
 
