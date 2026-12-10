@@ -18,7 +18,7 @@ KLYRO CRM is a responsive customer-management dashboard with cloud synchronizati
 - No framework build step required
 
 ## Cloud architecture
-KLYRO is a self-hosted source product, not a NEXORA-hosted SaaS subscription. Each buyer creates and owns their own Supabase project, applies the included SQL migration, and enters their own project URL and publishable key in `index.html`.
+KLYRO is a self-hosted source product, not a NEXORA-hosted SaaS subscription. Each buyer creates and owns their own Supabase project, applies the included SQL migration, and enters their own project URL and publishable key in `app.js`.
 
 The application uses Supabase Auth and Postgres Row Level Security. Records are stored in the buyer's own cloud database and are available across devices when the same account signs in. NEXORA does not host or access the buyer's customer data.
 
@@ -27,7 +27,7 @@ The included migration creates workspace, contact, task and activity tables, ena
 ## Quick start
 1. Create a Supabase project in your own account.
 2. Run `supabase/migrations/20261210131803_klyro_cloud_setup.sql` in the Supabase SQL Editor.
-3. Copy the project URL and publishable key into the two configuration placeholders in `index.html`.
+3. Copy the project URL and publishable key into the two configuration placeholders in `app.js`.
 4. Deploy the files to an HTTPS static host.
 5. Register your account, verify your email if confirmations are enabled, sign in and create your workspace.
 
