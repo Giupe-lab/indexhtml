@@ -1,6 +1,6 @@
 # ORVEX ERP — QA and release checklist
 
-This checklist is the required manual acceptance suite before external customer onboarding. The current Supabase project has an empty data set, so these flows still need to be executed with real authenticated test users.
+This checklist is the required manual acceptance suite before external customer onboarding. Static and database-level regression checks have passed for the current development project, but the live browser/API acceptance suite on a clean buyer installation is not yet certified.
 
 ## 0A. Automated checks
 
