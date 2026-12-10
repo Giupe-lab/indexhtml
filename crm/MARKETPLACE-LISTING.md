@@ -4,7 +4,12 @@
 KLYRO CRM — Cloud Customer Management Dashboard (HTML, CSS, JavaScript, Supabase)
 
 ## Short description
-A responsive cloud-enabled CRM dashboard for independent professionals and small businesses. Manage contacts, track opportunities, organize follow-ups and access your records across devices using a Supabase project that you own.
+Cloud CRM for contacts, sales pipeline and follow-ups, powered by your own Supabase project. Responsive HTML, CSS and JavaScript.
+
+## Recommended Codester category
+Scripts & Code → JavaScript
+
+Suggested file types: HTML, CSS, JavaScript and SQL.
 
 ## Live demo
 https://giupe-lab.github.io/indexhtml/crm/demo.html
