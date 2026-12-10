@@ -33,11 +33,11 @@ function authMessage(msg, error = false) {
   el.textContent = msg || '';
   el.classList.toggle('error', !!error);
 }
-function showAuth(message = '') {
+function showAuth(message = '', error = false) {
   document.body.classList.remove('ready');
   $('authScreen').hidden = false;
   $('workspaceScreen').hidden = true;
-  authMessage(message);
+  authMessage(message, error);
   $('authEmail').focus();
 }
 function showWorkspaceSetup() {
