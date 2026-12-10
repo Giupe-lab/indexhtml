@@ -1,0 +1,20 @@
+name: Generate KLYRO migration filename
+on:
+  push:
+    paths:
+      - ".github/workflows/generate-klyro-migration.yml"
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Generate migration using Supabase CLI
+        shell: bash
+        run: |
+          cd crm
+          supabase init --force
+          supabase migration new klyro_cloud_setup
+          find supabase/migrations -maxdepth 1 -type f -name '*_klyro_cloud_setup.sql' -print
