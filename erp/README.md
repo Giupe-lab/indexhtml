@@ -53,7 +53,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 - Approval-request visibility requires current organization membership even when the requester is reading their own request, preventing access from lingering after membership removal. Direct `anon` table/sequence grants are revoked; default grants for new public tables, sequences and functions created by the `postgres` migration owner are closed to `anon` and `PUBLIC`. Supabase-managed `supabase_admin` default ACLs could not be changed with the available database role and remain an explicit operational review item for objects created by that role.
 - Privileged workflows are isolated in the non-exposed `private` schema; public RPC endpoints are SECURITY INVOKER wrappers.
 - Audit events are written by database triggers and are not directly editable from the client.
-- The 30 November 2026 security check reports one warning: leaked-password protection is disabled. Enable it before commercial onboarding. Platform Owner access was verified with RLS, a self-row-only read policy, no client write privileges, and a `SECURITY INVOKER` boolean RPC.
+- The 10 December 2026 security check reports one warning: leaked-password protection is disabled. Supabase makes this feature available on Pro and above; enable it on plans that support it, and enforce strong password rules and MFA as appropriate. Platform Owner access was verified with RLS, a self-row-only read policy, no client write privileges, and a `SECURITY INVOKER` boolean RPC.
 
 ## Platform ownership and isolation
 
