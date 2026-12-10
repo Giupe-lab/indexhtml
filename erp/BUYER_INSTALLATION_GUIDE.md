@@ -5,7 +5,7 @@ Product: ORVEX ERP — Enterprise Management Platform
 
 This guide is written for the person responsible for deploying ORVEX. ORVEX is a self-hosted web application source project, not a hosted subscription. The buyer supplies and controls the hosting and Supabase backend.
 
-## Product page\n\nPurchase ORVEX ERP and access product updates through its official Codester page: https://server.codester.com/items/78839/orvex-erp-enterprise-management-platform\n\n## 1. What you receive
+## Product page\n\nPurchase ORVEX ERP and access product updates through its official Codester page: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo?ref=giuseppedattilo\n\n## 1. What you receive
 
 The complete ORVEX source project, including:
 
