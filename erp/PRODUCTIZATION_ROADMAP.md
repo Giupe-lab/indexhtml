@@ -6,7 +6,7 @@ The product is developed and owned by Nexora. This roadmap is a living release p
 
 - Tenant companies can use all enabled ERP modules independently without impacting other companies.
 - Tenant data remains isolated and company-owned.
-- Platform source code, platform security, global configuration, releases, and module architecture are controlled exclusively by the designated Nexora Platform Owner.
+- Platform source code, platform security, global configuration, releases, and module architecture are controlled exclusively by the designated ORVEX Platform Owner.
 - Preserve data and avoid disruptive releases; validate changes before rollout.
 - Do not market a workflow as legally compliant or production-certified unless the relevant compliance work and independent review are complete.
 
