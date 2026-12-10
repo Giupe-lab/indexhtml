@@ -22,7 +22,7 @@ jobs:
         run: node --input-type=module --check < erp/app.js
       - name: Run ORVEX static smoke checks
         run: node erp/scripts/smoke-check.mjs
-      - name: Start clean local Supabase stack
+      - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
           version: latest
@@ -30,12 +30,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p supabase
-          printf 'project_id = "orvex-ci"\\n' > supabase/config.toml
+          printf 'project_id = "orvex-ci"\n' > supabase/config.toml
           supabase start
           eval "$(supabase status -o env)"
           test -n "$DB_URL"
           while IFS= read -r line; do
-            file="$(sed -n 's/^[0-9][0-9]*\\. `\\([^ `]*\\.sql\\)`$/\\1/p' <<< "$line")"
+            file="$(grep -oE '[A-Za-z0-9_]+\.sql' <<< "$line" || true)"
             if [[ -n "$file" ]]; then
               echo "Applying $file"
               psql "$DB_URL" -v ON_ERROR_STOP=1 -f "erp/database/migrations/$file"
