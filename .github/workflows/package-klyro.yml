@@ -36,7 +36,8 @@ jobs:
           eval "$(supabase status -o env)"
           test -n "$DB_URL"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f crm/supabase/migrations/20261210131803_klyro_cloud_setup.sql
-          bash crm/scripts/e2e-cloud-smoke.sh
+          echo "Fresh Supabase migration applied; starting authenticated tenant tests"
+          timeout 150s bash crm/scripts/e2e-cloud-smoke.sh
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
