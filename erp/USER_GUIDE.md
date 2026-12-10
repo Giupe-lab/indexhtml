@@ -1,6 +1,6 @@
 # ORVEX ERP — User Guide
 
-## Overview
+## Product page and support\n\n- Purchase and product information: https://server.codester.com/items/78839/orvex-erp-enterprise-management-platform\n- Buyer support: use the ORVEX item support section on Codester.\n\n## Overview
 
 ORVEX is a multi-workspace business operations platform. Each company works in its own workspace. Access to records and actions depends on workspace membership and the assigned role.
 
