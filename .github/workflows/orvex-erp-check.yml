@@ -22,3 +22,13 @@ jobs:
         run: node --input-type=module --check < erp/app.js
       - name: Run ORVEX static smoke checks
         run: node erp/scripts/smoke-check.mjs
+      - name: Build sanitized buyer package
+        run: node erp/scripts/build-buyer-package.mjs
+      - name: Create buyer ZIP
+        run: cd dist && zip -qr ORVEX-ERP-Buyer-Package.zip orvex-erp
+      - name: Upload buyer package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORVEX-ERP-Buyer-Package
+          path: dist/ORVEX-ERP-Buyer-Package.zip
+          if-no-files-found: error
