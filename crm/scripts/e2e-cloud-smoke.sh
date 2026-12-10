@@ -28,8 +28,15 @@ WORKSPACE_RESPONSE="$(curl --max-time 25 -sS -w '\n%{http_code}' -X POST "$API_U
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"p_name":"KLYRO QA Workspace"}')"
-WORKSPACE_STATUS="${WORKSPACE_RESPONSE##*
+WORKSPACE_STATUS="$(printf '%s\n' "$WORKSPACE_RESPONSE" | tail -n 1)"
+WORKSPACE_RAW="$(printf '%s\n' "$WORKSPACE_RESPONSE" | sed '$d')"
+if [[ "$WORKSPACE_STATUS" != "200" ]]; then
+  echo "Workspace RPC failed with HTTP $WORKSPACE_STATUS: $WORKSPACE_RAW"
+  exit 1
+fi
+WORKSPACE_ID="$(python3 -c 'import json,sys; x=json.load(sys.stdin); print(x if isinstance(x,str) else x[0])' <<< "$WORKSPACE_RAW")"
 
+echo "Inserting a contact"
 echo "Inserting a contact"
 CONTACT_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/klyro_contacts" \
   -H "apikey: $API_KEY" \
@@ -74,7 +81,7 @@ INSERT_RESPONSE="$(curl --max-time 25 -sS -w '\n%{http_code}' -X POST "$API_URL/
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
   -d "{\"workspace_id\":\"$WORKSPACE_ID\",\"name\":\"Unauthorized Contact\",\"status\":\"Lead\",\"created_by\":\"$OTHER_ID\"}")"
-INSERT_STATUS="${INSERT_RESPONSE##*$'\n'}"
+INSERT_STATUS="$(printf '%s\n' "$INSERT_RESPONSE" | tail -n 1)"
 if [[ "$INSERT_STATUS" == "200" || "$INSERT_STATUS" == "201" ]]; then
   echo "Cross-workspace insert unexpectedly succeeded"
   exit 1
