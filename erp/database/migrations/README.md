@@ -1,6 +1,6 @@
 # ORVEX database migrations
 
-The numbered SQL files in this directory were captured from the applied migration history of Supabase project `gumdmiqarhbcsjqhimei` between 28 and 30 November 2026.
+The numbered SQL files in this directory reproduce the ORVEX schema and security hardening for a new, empty Supabase project. They are packaged for buyer installation; never use this sequence to overwrite an existing database.
 
 Apply them in ascending timestamp order to reproduce the current database from a fresh project. The first file is the initial schema; subsequent files add enterprise modules, tenant/role security, private document storage, inventory and commercial workflows, approvals, and purchase receiving.
 
@@ -68,4 +68,4 @@ The authoritative applied state is the migration history in the dedicated Supaba
 35. `20261130125719_remove_duplicate_stock_payment_triggers.sql` (removes the duplicate trigger path; the existing validated RPC workflows remain authoritative).
 
 
-36. `20261128_tenant_hardening.sql` (final tenant-hardening migration; apply after all preceding migrations).
+36. `20261130131113_gdpr_revoke_authenticated_truncate.sql` (revokes TRUNCATE from authenticated client sessions and closes the default grant for future tables created by the postgres migration owner).\n37. `20261128_tenant_hardening.sql` (final tenant-hardening migration; apply after all preceding migrations).
