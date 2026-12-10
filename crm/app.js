@@ -130,20 +130,10 @@ async function handleSession(session) {
   booting = true;
   try {
     user = session.user;
-    const { data: memberships, error: memberError } = await supabase
-      .from('klyro_memberships')
-      .select('workspace_id, role')
-      .eq('user_id', user.id);
-    if (memberError) throw memberError;
-    if (!memberships?.length) {
-      showWorkspaceSetup();
-      return;
-    }
-    const ids = memberships.map(m => m.workspace_id);
     const { data: workspaces, error: workspaceError } = await supabase
       .from('klyro_workspaces')
       .select('id, name')
-      .in('id', ids)
+      .eq('created_by', user.id)
       .order('created_at', { ascending: true });
     if (workspaceError) throw workspaceError;
     if (!workspaces?.length) {
