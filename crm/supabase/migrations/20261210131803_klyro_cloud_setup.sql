@@ -1,21 +1,13 @@
 -- KLYRO CRM cloud setup
 -- Run once in a new Supabase project owned by the buyer.
 -- Browser clients use only the publishable key. All tenant access is enforced by RLS.
+-- Version 1.1 uses one private workspace per authenticated account (no team invites).
 
 create table public.klyro_workspaces (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(btrim(name)) between 2 and 120),
-  created_by uuid not null references auth.users(id) on delete cascade,
+  created_by uuid not null unique references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
-);
-
-create table public.klyro_memberships (
-  id uuid primary key default gen_random_uuid(),
-  workspace_id uuid not null references public.klyro_workspaces(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  role text not null default 'owner' check (role = 'owner'),
-  created_at timestamptz not null default now(),
-  unique (user_id)
 );
 
 create table public.klyro_contacts (
@@ -66,199 +58,159 @@ create table public.klyro_activities (
     on delete set null (contact_id)
 );
 
-create index klyro_memberships_user_idx on public.klyro_memberships(user_id);
 create index klyro_contacts_workspace_updated_idx on public.klyro_contacts(workspace_id, updated_at desc);
 create index klyro_contacts_workspace_status_idx on public.klyro_contacts(workspace_id, status);
 create index klyro_tasks_workspace_due_idx on public.klyro_tasks(workspace_id, due_date);
 create index klyro_activities_workspace_created_idx on public.klyro_activities(workspace_id, created_at desc);
 
 alter table public.klyro_workspaces enable row level security;
-alter table public.klyro_memberships enable row level security;
 alter table public.klyro_contacts enable row level security;
 alter table public.klyro_tasks enable row level security;
 alter table public.klyro_activities enable row level security;
 
 create policy klyro_workspaces_select_own
 on public.klyro_workspaces for select to authenticated
-using (
-  created_by = (select auth.uid())
-  or exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_workspaces.id
-      and m.user_id = (select auth.uid())
-  )
-);
+using (created_by = (select auth.uid()));
 
 create policy klyro_workspaces_insert_own
 on public.klyro_workspaces for insert to authenticated
 with check (created_by = (select auth.uid()));
 
-create policy klyro_workspaces_update_owner
+create policy klyro_workspaces_update_own
 on public.klyro_workspaces for update to authenticated
-using (
-  exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_workspaces.id
-      and m.user_id = (select auth.uid())
-      and m.role = 'owner'
-  )
-)
+using (created_by = (select auth.uid()))
 with check (created_by = (select auth.uid()));
 
-create policy klyro_workspaces_delete_owner
+create policy klyro_workspaces_delete_own
 on public.klyro_workspaces for delete to authenticated
+using (created_by = (select auth.uid()));
+
+create policy klyro_contacts_select_own_workspace
+on public.klyro_contacts for select to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_workspaces.id
-      and m.user_id = (select auth.uid())
-      and m.role = 'owner'
-  )
-);
-
-create policy klyro_memberships_select_self
-on public.klyro_memberships for select to authenticated
-using (user_id = (select auth.uid()));
-
-create policy klyro_memberships_insert_first_owner
-on public.klyro_memberships for insert to authenticated
-with check (
-  user_id = (select auth.uid())
-  and role = 'owner'
-  and exists (
     select 1 from public.klyro_workspaces w
-    where w.id = klyro_memberships.workspace_id
+    where w.id = klyro_contacts.workspace_id
       and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_contacts_select_member
-on public.klyro_contacts for select to authenticated
-using (
-  exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_contacts.workspace_id
-      and m.user_id = (select auth.uid())
-  )
-);
-
-create policy klyro_contacts_insert_member
+create policy klyro_contacts_insert_own_workspace
 on public.klyro_contacts for insert to authenticated
 with check (
   created_by = (select auth.uid())
   and exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_contacts.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_contacts.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_contacts_update_member
+create policy klyro_contacts_update_own_workspace
 on public.klyro_contacts for update to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_contacts.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_contacts.workspace_id
+      and w.created_by = (select auth.uid())
   )
 )
 with check (
   created_by = (select auth.uid())
   and exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_contacts.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_contacts.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_contacts_delete_member
+create policy klyro_contacts_delete_own_workspace
 on public.klyro_contacts for delete to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_contacts.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_contacts.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_tasks_select_member
+create policy klyro_tasks_select_own_workspace
 on public.klyro_tasks for select to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_tasks.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_tasks.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_tasks_insert_member
+create policy klyro_tasks_insert_own_workspace
 on public.klyro_tasks for insert to authenticated
 with check (
   created_by = (select auth.uid())
   and exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_tasks.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_tasks.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_tasks_update_member
+create policy klyro_tasks_update_own_workspace
 on public.klyro_tasks for update to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_tasks.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_tasks.workspace_id
+      and w.created_by = (select auth.uid())
   )
 )
 with check (
   created_by = (select auth.uid())
   and exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_tasks.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_tasks.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_tasks_delete_member
+create policy klyro_tasks_delete_own_workspace
 on public.klyro_tasks for delete to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_tasks.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_tasks.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_activities_select_member
+create policy klyro_activities_select_own_workspace
 on public.klyro_activities for select to authenticated
 using (
   exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_activities.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_activities.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
-create policy klyro_activities_insert_member
+create policy klyro_activities_insert_own_workspace
 on public.klyro_activities for insert to authenticated
 with check (
   created_by = (select auth.uid())
   and exists (
-    select 1 from public.klyro_memberships m
-    where m.workspace_id = klyro_activities.workspace_id
-      and m.user_id = (select auth.uid())
+    select 1 from public.klyro_workspaces w
+    where w.id = klyro_activities.workspace_id
+      and w.created_by = (select auth.uid())
   )
 );
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.klyro_workspaces to authenticated;
-grant select, insert on public.klyro_memberships to authenticated;
 grant select, insert, update, delete on public.klyro_contacts to authenticated;
 grant select, insert, update, delete on public.klyro_tasks to authenticated;
 grant select, insert on public.klyro_activities to authenticated;
-revoke all on public.klyro_workspaces, public.klyro_memberships,
-  public.klyro_contacts, public.klyro_tasks, public.klyro_activities from anon;
+revoke all on public.klyro_workspaces, public.klyro_contacts,
+  public.klyro_tasks, public.klyro_activities from anon;
 
 create or replace function public.klyro_create_workspace(p_name text)
 returns uuid
@@ -278,8 +230,8 @@ begin
     raise exception 'Workspace name must contain 2 to 120 characters';
   end if;
   if exists (
-    select 1 from public.klyro_memberships m
-    where m.user_id = v_user_id
+    select 1 from public.klyro_workspaces w
+    where w.created_by = v_user_id
   ) then
     raise exception 'This account already has a KLYRO workspace';
   end if;
@@ -287,9 +239,6 @@ begin
   insert into public.klyro_workspaces(name, created_by)
   values (v_name, v_user_id)
   returning id into v_workspace_id;
-
-  insert into public.klyro_memberships(workspace_id, user_id, role)
-  values (v_workspace_id, v_user_id, 'owner');
 
   return v_workspace_id;
 end;
