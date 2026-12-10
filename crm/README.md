@@ -1,5 +1,8 @@
 # KLYRO CRM — Customer Management Dashboard
 
+**Live demo:** https://giupe-lab.github.io/indexhtml/crm/
+
+
 A responsive, standalone CRM dashboard template for freelancers, small businesses and service teams.
 
 ## Features
