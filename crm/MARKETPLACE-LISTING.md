@@ -1,60 +1,78 @@
 # KLYRO CRM — Marketplace Listing Copy
 
 ## Product title
-KLYRO CRM — Customer Management Dashboard (HTML, CSS & JavaScript)
+KLYRO CRM — Cloud Customer Management Dashboard (HTML, CSS, JavaScript, Supabase)
 
 ## Short description
-A responsive, browser-based CRM dashboard template for freelancers, small businesses and service teams. Organize contacts, track sales opportunities, manage follow-ups and export your data from one clean interface.
+A responsive cloud-enabled CRM dashboard for independent professionals and small businesses. Manage contacts, track opportunities, organize follow-ups and access your records across devices using a Supabase project that you own.
 
 ## Live demo
-https://giupe-lab.github.io/indexhtml/crm/
+https://giupe-lab.github.io/indexhtml/crm/demo.html
 
-The demo is a public product preview. It uses fictional sample records and stores changes locally in the browser.
+The public demo uses fictional sample records stored only in the current browser. It is separate from the cloud application.
 
 ## Full description
-KLYRO CRM is a lightweight customer-management dashboard designed to help small teams and independent professionals keep customer relationships and sales activity organized.
+KLYRO CRM brings everyday customer workflows into one clean interface. Manage a contact directory, track opportunities through a simple sales pipeline, create follow-up tasks and review recent activity from a responsive dashboard.
 
-The interface brings together a contact directory, a simple sales pipeline, follow-up tasks and recent activity. Its responsive layout adapts to desktop, tablet and mobile screens, while familiar HTML, CSS and JavaScript make the source easy to inspect and customize.
+Version 1.1.0 adds account authentication and cloud synchronization through the buyer's own Supabase project. After installation, the buyer registers an account, creates a private workspace and can access the same CRM data from another browser or device by signing in with the same account.
 
 ### Main features
-- Contact directory with create, edit, delete and search.
+- Email/password account registration and sign-in.
+- Private workspace creation.
+- Cloud-synchronized contacts and customer details.
 - Sales stages: Lead, Qualified, Proposal, Won and Lost.
-- Sales pipeline overview and opportunity values.
+- Opportunity values and pipeline summaries.
 - Follow-up task list with due dates and completion tracking.
 - Recent activity feed.
+- Contact search, create, edit and delete.
 - CSV export for contacts.
 - JSON backup download.
-- Fictional sample records included.
 - Responsive desktop, tablet and mobile layout.
-- Browser localStorage persistence.
-- No build tools or package installation required.
+- Separate interactive demo with fictional sample records.
+- HTML5, CSS3 and vanilla JavaScript; no build tools required.
+
+### Cloud and hosting model
+KLYRO is a self-hosted source product, not a hosted SaaS subscription. Each buyer creates and owns their own Supabase project, runs the included SQL migration, and configures the project's URL and Publishable key in the application.
+
+CRM records are stored in the buyer's Supabase database and protected by Row Level Security. NEXORA does not host or access the buyer's data. Hosting, Supabase usage, email delivery, backups and any provider charges are the buyer's responsibility.
+
+Version 1.1.0 provides one private owner workspace per account. Team invitations and multi-user role management are not included.
 
 ### Technical details
 - HTML5, CSS3 and vanilla JavaScript.
-- No framework or build step required.
-- Runs in current Chrome, Edge, Firefox and Safari.
-- Data is stored in the browser's localStorage.
-- No server, hosted database, account system or multi-user synchronization is included in this version.
-
-### Important scope note
-KLYRO CRM v1.0.0 is a standalone front-end CRM template, not a hosted SaaS service. Data remains in the browser profile where it was entered and is not synchronized across devices or users. Buyers who need shared multi-user access should connect the interface to their own secure backend and implement authentication, authorization, validation and backups.
+- Supabase Auth for email/password authentication.
+- Supabase Postgres with Row Level Security.
+- Uses the buyer's Publishable key only; no service-role key in the browser.
+- No server-side build step or package installation required.
+- Works on current Chrome, Edge, Firefox and Safari.
 
 ### Installation
-1. Download and extract the package.
-2. Open `index.html` in a modern browser, or upload the folder to a static web host.
-3. Start adding contacts and follow-up tasks.
-4. Use CSV export or JSON backup to keep copies of your records.
+1. Create a Supabase project in your own account.
+2. Run `supabase/migrations/20261210131803_klyro_cloud_setup.sql` in the Supabase SQL Editor.
+3. Add your Project URL and Publishable key to `app.js`.
+4. Deploy `index.html` and `app.js` to an HTTPS static host.
+5. Register, verify your email if requested, sign in and create your workspace.
+
+See `INSTALLATION_GUIDE.md` for full instructions.
 
 ### Package contents
-- `index.html` — complete application source.
-- `README.md` — installation, usage and customization guide.
-- `CHANGELOG.md` — version history.
+- `index.html` — cloud application interface.
+- `app.js` — Supabase authentication and CRM workflows.
+- `demo.html` — public sample-data demo.
+- `supabase/migrations/` — database schema and RLS policies.
+- `README.md`, `INSTALLATION_GUIDE.md`, `CHANGELOG.md`.
+
+### Important scope notes
+- This is not a NEXORA-hosted cloud service; the buyer supplies and controls the Supabase project.
+- A Supabase account and HTTPS hosting are required for cloud operation.
+- Provider quotas, email delivery, hosting and any usage charges are not included.
+- Team invitations and multi-user roles are not included in v1.1.0.
 
 ### Included sample data
-All sample contacts, opportunities and activity entries are fictional and are intended only to demonstrate the interface.
+All sample contacts, opportunities and activity entries in `demo.html` are fictional.
 
 ## Suggested tags
-CRM, customer management, sales pipeline, contact manager, dashboard, HTML, CSS, JavaScript, responsive, small business, lead management, task manager
+CRM, cloud CRM, customer management, sales pipeline, contact manager, dashboard, HTML, CSS, JavaScript, Supabase, responsive, lead management, task manager
 
 ## Preview URL for marketplace reviewers
-https://giupe-lab.github.io/indexhtml/crm/
+https://giupe-lab.github.io/indexhtml/crm/demo.html
