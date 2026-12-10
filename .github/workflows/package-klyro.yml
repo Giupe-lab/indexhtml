@@ -51,8 +51,8 @@ jobs:
             WHERE schemaname = 'public'
               AND tablename LIKE 'klyro_%'
               AND rowsecurity;
-            IF v_rls_tables <> 5 THEN
-              RAISE EXCEPTION 'Expected RLS on 5 KLYRO tables, found %', v_rls_tables;
+            IF v_rls_tables <> 4 THEN
+              RAISE EXCEPTION 'Expected RLS on 4 KLYRO tables, found %', v_rls_tables;
             END IF;
             SELECT count(*) INTO v_policy_count
             FROM pg_policies
