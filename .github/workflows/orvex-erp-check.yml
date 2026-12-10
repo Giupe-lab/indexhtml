@@ -22,6 +22,48 @@ jobs:
         run: node --input-type=module --check < erp/app.js
       - name: Run ORVEX static smoke checks
         run: node erp/scripts/smoke-check.mjs
+      - name: Start clean local Supabase stack
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Apply all buyer migrations to a fresh Supabase database
+        shell: bash
+        run: |
+          mkdir -p supabase
+          printf 'project_id = "orvex-ci"\\n' > supabase/config.toml
+          supabase start
+          eval "$(supabase status -o env)"
+          test -n "$DB_URL"
+          while IFS= read -r line; do
+            file="$(sed -n 's/^[0-9][0-9]*\\. `\\([^ `]*\\.sql\\)`$/\\1/p' <<< "$line")"
+            if [[ -n "$file" ]]; then
+              echo "Applying $file"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "erp/database/migrations/$file"
+            fi
+          done < erp/database/migrations/README.md
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE
+            v_rls_tables integer;
+          BEGIN
+            SELECT count(*) INTO v_rls_tables
+            FROM pg_tables
+            WHERE schemaname = 'public' AND rowsecurity;
+            IF v_rls_tables <> 30 THEN
+              RAISE EXCEPTION 'Expected RLS on 30 public tables, found %', v_rls_tables;
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM storage.buckets
+              WHERE id = 'orvex-documents' AND public = false
+            ) THEN
+              RAISE EXCEPTION 'Private ORVEX document bucket is missing';
+            END IF;
+            IF to_regprocedure('public.create_organization(text)') IS NULL THEN
+              RAISE EXCEPTION 'Workspace bootstrap function is missing';
+            END IF;
+          END $$;
+          SQL
+          supabase stop --no-backup
       - name: Build sanitized buyer package
         run: node erp/scripts/build-buyer-package.mjs
       - name: Create buyer ZIP
