@@ -7,6 +7,8 @@ ORVEX is the ERP product in the Nexora portfolio. It is built as a multi-tenant 
 - Product landing page: https://giupe-lab.github.io/indexhtml/erp/ (public presentation page with feature overview and demo links).
 - Application URL: https://giupe-lab.github.io/indexhtml/erp/app.html
 - Public interactive demo: https://giupe-lab.github.io/indexhtml/erp/demo.html (read-only presentation with simulated, fictional data; not connected to production records).
+- Buyer installation guide: `BUYER_INSTALLATION_GUIDE.md`.
+- End-user guide: `USER_GUIDE.md`.
 - Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
 - Backend: dedicated Supabase project `gumdmiqarhbcsjqhimei`, region EU West (Ireland).
 - Client dependency: Supabase JS `2.49.1`, pinned in `app.js`.
