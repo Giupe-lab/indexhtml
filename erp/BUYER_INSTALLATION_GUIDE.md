@@ -80,6 +80,7 @@ In your Supabase dashboard:
 4. Open **Authentication → Providers** and confirm that Email authentication is enabled.
 5. Configure a production SMTP provider before inviting real users. The default/test email service is not suitable for dependable customer delivery.
 6. Test sign-up, email confirmation, sign-in, password recovery, sign-out and invitation acceptance using test inboxes.
+7. In **Authentication → Security and Protection**, enable leaked-password protection when your Supabase plan supports it (Pro and above). Also enforce a strong minimum password length and complexity; enable MFA where appropriate. The buyer's Supabase plan determines which Auth protections are available.
 
 Do not open registration to the public until the email and account flows have been verified.
 
