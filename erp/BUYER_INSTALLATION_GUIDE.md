@@ -45,7 +45,7 @@ The frontend uses Supabase JS 2.49.1 from the esm.sh CDN. An internet connection
 
 ## 4. Apply the database migrations
 
-The buyer package contains 37 ordered SQL migration files in `database/migrations/`. Apply every file in the exact order shown in `database/migrations/README.md` inside the buyer package, including the final tenant-security migration `20261128_tenant_hardening.sql`.
+The buyer package contains 38 ordered SQL migration files in `database/migrations/`. Apply every file in the exact order shown in `database/migrations/README.md` inside the buyer package, including the final tenant-security migration `20261128_tenant_hardening.sql`.
 
 1. Open the new project's **SQL Editor**.
 2. Open the first migration file in the source package.
