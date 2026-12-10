@@ -26,7 +26,7 @@ The included migration creates workspace, contact, task and activity tables, ena
 
 ## Quick start
 1. Create a Supabase project in your own account.
-2. Run `supabase/migrations/<generated migration>.sql` in the Supabase SQL Editor.
+2. Run `supabase/migrations/20261210131803_klyro_cloud_setup.sql` in the Supabase SQL Editor.
 3. Copy the project URL and publishable key into the two configuration placeholders in `index.html`.
 4. Deploy the files to an HTTPS static host.
 5. Register your account, verify your email if confirmations are enabled, sign in and create your workspace.
