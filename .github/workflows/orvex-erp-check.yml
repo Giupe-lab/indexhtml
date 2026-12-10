@@ -22,6 +22,8 @@ jobs:
         run: node --input-type=module --check < erp/app.js
       - name: Run ORVEX static smoke checks
         run: node erp/scripts/smoke-check.mjs
+      - name: Build sanitized buyer package
+        run: node erp/scripts/build-buyer-package.mjs
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
@@ -38,9 +40,9 @@ jobs:
             file="$(grep -oE '[A-Za-z0-9_]+\.sql' <<< "$line" || true)"
             if [[ -n "$file" ]]; then
               echo "Applying $file"
-              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "erp/database/migrations/$file"
+              psql "$DB_URL" -v ON_ERROR_STOP=1 -f "dist/orvex-erp/database/migrations/$file"
             fi
-          done < erp/database/migrations/README.md
+          done < dist/orvex-erp/database/migrations/README.md
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           DO $$
           DECLARE
@@ -64,8 +66,6 @@ jobs:
           END $$;
           SQL
           supabase stop --no-backup
-      - name: Build sanitized buyer package
-        run: node erp/scripts/build-buyer-package.mjs
       - name: Create buyer ZIP
         run: cd dist && zip -qr ORVEX-ERP-Buyer-Package.zip orvex-erp
       - name: Upload buyer package artifact
