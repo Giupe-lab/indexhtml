@@ -10,24 +10,27 @@ PASSWORD="Klyro-QA-2026!Secure"
 
 signup() {
   local email="$1"
-  curl -fsS -X POST "$API_URL/auth/v1/signup" \
+  curl --max-time 25 -fsS -X POST "$API_URL/auth/v1/signup" \
     -H "apikey: $ANON_KEY" \
     -H "Content-Type: application/json" \
     -d "{\"email\":\"$email\",\"password\":\"$PASSWORD\"}"
 }
 
+echo "Creating first test account"
 OWNER_AUTH="$(signup "$OWNER_EMAIL")"
 OWNER_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' <<< "$OWNER_AUTH")"
 OWNER_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["user"]["id"])' <<< "$OWNER_AUTH")"
 
-WORKSPACE_RAW="$(curl -fsS -X POST "$API_URL/rest/v1/rpc/klyro_create_workspace" \
+echo "Creating owner workspace"
+WORKSPACE_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/rpc/klyro_create_workspace" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"p_name":"KLYRO QA Workspace"}')"
 WORKSPACE_ID="$(python3 -c 'import json,sys; x=json.load(sys.stdin); print(x if isinstance(x,str) else x[0])' <<< "$WORKSPACE_RAW")"
 
-CONTACT_RAW="$(curl -fsS -X POST "$API_URL/rest/v1/klyro_contacts" \
+echo "Inserting a contact"
+CONTACT_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/klyro_contacts" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
@@ -35,7 +38,8 @@ CONTACT_RAW="$(curl -fsS -X POST "$API_URL/rest/v1/klyro_contacts" \
   -d "{\"workspace_id\":\"$WORKSPACE_ID\",\"name\":\"QA Customer\",\"company\":\"KLYRO Test\",\"status\":\"Lead\",\"deal_value\":1250,\"created_by\":\"$OWNER_ID\"}")"
 CONTACT_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' <<< "$CONTACT_RAW")"
 
-TASK_RAW="$(curl -fsS -X POST "$API_URL/rest/v1/klyro_tasks" \
+echo "Inserting a follow-up task"
+TASK_RAW="$(curl --max-time 25 -fsS -X POST "$API_URL/rest/v1/klyro_tasks" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN" \
   -H "Content-Type: application/json" \
@@ -43,23 +47,27 @@ TASK_RAW="$(curl -fsS -X POST "$API_URL/rest/v1/klyro_tasks" \
   -d "{\"workspace_id\":\"$WORKSPACE_ID\",\"contact_id\":\"$CONTACT_ID\",\"title\":\"QA follow-up\",\"due_date\":\"2026-12-20\",\"created_by\":\"$OWNER_ID\"}")"
 TASK_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])' <<< "$TASK_RAW")"
 
-OWNER_ROWS="$(curl -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
+echo "Checking owner read access"
+OWNER_ROWS="$(curl --max-time 25 -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OWNER_TOKEN")"
 OWNER_COUNT="$(python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' <<< "$OWNER_ROWS")"
 [[ "$OWNER_COUNT" == "1" ]] || { echo "Owner should read one contact, got $OWNER_COUNT"; exit 1; }
 
+echo "Creating second test account"
 OTHER_AUTH="$(signup "$OTHER_EMAIL")"
 OTHER_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' <<< "$OTHER_AUTH")"
 OTHER_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["user"]["id"])' <<< "$OTHER_AUTH")"
 
-OTHER_ROWS="$(curl -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
+echo "Checking cross-workspace read isolation"
+OTHER_ROWS="$(curl --max-time 25 -fsS "$API_URL/rest/v1/klyro_contacts?select=id,name" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OTHER_TOKEN")"
 OTHER_COUNT="$(python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' <<< "$OTHER_ROWS")"
 [[ "$OTHER_COUNT" == "0" ]] || { echo "Cross-workspace leak: other user read $OTHER_COUNT contacts"; exit 1; }
 
-INSERT_RESPONSE="$(curl -sS -w '\n%{http_code}' -X POST "$API_URL/rest/v1/klyro_contacts" \
+echo "Checking cross-workspace insert rejection"
+INSERT_RESPONSE="$(curl --max-time 25 -sS -w '\n%{http_code}' -X POST "$API_URL/rest/v1/klyro_contacts" \
   -H "apikey: $ANON_KEY" \
   -H "Authorization: Bearer $OTHER_TOKEN" \
   -H "Content-Type: application/json" \
