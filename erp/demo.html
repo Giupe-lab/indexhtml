@@ -49,4 +49,81 @@ const dec=e.target.closest('[data-decision]');if(dec){const row=[...document.que
 const act=e.target.closest('[data-action]');if(act){const name=act.dataset.action;const titles={newlead:'Nuova opportunità',supplier:'Nuovo ordine fornitore',movement:'Registra movimento di magazzino',newinvoice:'Registra documento',newtask:'Nuova attività',newdoc:'Nuova richiesta'};show(titles[name],'Questa funzione è mostrata a scopo dimostrativo. In un ambiente operativo ORVEX il flusso guiderebbe l’utente attraverso i campi, i controlli e le autorizzazioni previsti.<br><br><span class="muted">In questa demo non viene creato né trasmesso alcun dato.</span>');}
 });
 document.getElementById('clientSearch').addEventListener('input',e=>renderClients(e.target.value));document.getElementById('stockSearch').addEventListener('input',renderStock);document.getElementById('stockFilter').addEventListener('change',renderStock);
-</script><div style="position:fixed;right:18px;bottom:18px;z-index:20"><a href="https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;background:#7894ff;color:#08101f;font-weight:800;text-decoration:none;box-shadow:0 10px 32px #0008">Get ORVEX on Codester ↗</a></div></body></html>
+</script><div style="position:fixed;right:18px;bottom:18px;z-index:20"><a href="https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;background:#7894ff;color:#08101f;font-weight:800;text-decoration:none;box-shadow:0 10px 32px #0008">Get ORVEX on Codester ↗</a></div>
+<!-- Google Analytics 4 — G-9B1MWQ3J8K; analytics loads only after explicit consent -->
+<style>
+#nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090a866;border-radius:14px;background:#101827;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
+#nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
+#nx-consent p{margin:0 0 13px;color:#c5cfdd}
+#nx-consent .nx-actions{display:flex;gap:9px;flex-wrap:wrap}
+#nx-consent button,#nx-cookie-settings{border:1px solid #8a9ab5;border-radius:8px;padding:9px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#nx-consent .nx-yes{background:#dce8ff;color:#101827;border-color:#dce8ff}
+#nx-consent .nx-no{background:transparent;color:#fff}
+#nx-cookie-settings{position:fixed;z-index:9998;left:12px;bottom:12px;background:#101827;color:#fff;opacity:.82;font-size:11px;padding:6px 9px}
+@media(max-width:520px){#nx-consent{left:10px;right:10px;bottom:10px;padding:15px}#nx-consent .nx-actions button{flex:1}}
+</style>
+<div id="nx-consent" role="dialog" aria-live="polite" aria-label="Preferenze privacy">
+  <strong>Preferenze privacy</strong>
+  <p>Questo sito usa Google Analytics solo se acconsenti, per misurare visite e interazioni. Puoi rifiutare i cookie analitici senza limitare la navigazione.</p>
+  <div class="nx-actions">
+    <button class="nx-yes" id="nx-accept">Accetta analytics</button>
+    <button class="nx-no" id="nx-reject">Rifiuta</button>
+  </div>
+</div>
+<button id="nx-cookie-settings" type="button">Impostazioni cookie</button>
+<script>
+(function(){
+  var GA_ID="G-9B1MWQ3J8K";
+  var PRODUCT="orvex";
+  var KEY='nx_analytics_consent_v1';
+  var banner=document.getElementById('nx-consent');
+  var settings=document.getElementById('nx-cookie-settings');
+  var loaded=false;
+  function loadAnalytics(){
+    if(loaded)return;
+    loaded=true;
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);}
+    window.gtag=gtag;
+    gtag('consent','default',{
+      analytics_storage:'granted',
+      ad_storage:'denied',
+      ad_user_data:'denied',
+      ad_personalization:'denied'
+    });
+    gtag('js',new Date());
+    gtag('config',GA_ID,{send_page_view:true});
+    var s=document.createElement('script');
+    s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+  }
+  function show(){banner.style.display='block';}
+  function hide(){banner.style.display='none';}
+  function choose(value){
+    try{localStorage.setItem(KEY,value);}catch(e){}
+    hide();
+    if(value==='granted')loadAnalytics();
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved==='granted')loadAnalytics();
+  else if(saved!=='denied')show();
+  document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
+  document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
+  settings.addEventListener('click',show);
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href]');
+    if(!a||!window.gtag)return;
+    var href=a.href||'';
+    if(/codester\.com\/items\//i.test(href)){
+      window.gtag('event','codester_click',{product:PRODUCT,destination:href});
+    }else if(/\/crm\/demo\.html|\/erp\/demo\.html/i.test(href)){
+      window.gtag('event','demo_open',{product:PRODUCT,destination:href});
+    }
+  },true);
+})();
+</script>
+<!-- End Google Analytics 4 -->
+
+</body></html>
