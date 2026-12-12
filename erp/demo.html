@@ -115,10 +115,10 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
     var link=event.target.closest&&event.target.closest('a[href]');
     if(!link||!window.gtag)return;
     var href=link.href||'';
-    if(/(^|\\.)codester\\.com\\/items\\//i.test(href)){
+    if(/(^|\.)codester\.com\/items\//i.test(href)){
       window.gtag('event','codester_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
-    if(/\\/(crm|erp)\\/demo\\.html(?:[?#]|$)/i.test(href)){
+    if(/\/(crm|erp)\/demo\.html(?:[?#]|$)/i.test(href)){
       window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
   },true);
