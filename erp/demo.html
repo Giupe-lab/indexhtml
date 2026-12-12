@@ -50,7 +50,7 @@ const act=e.target.closest('[data-action]');if(act){const name=act.dataset.actio
 });
 document.getElementById('clientSearch').addEventListener('input',e=>renderClients(e.target.value));document.getElementById('stockSearch').addEventListener('input',renderStock);document.getElementById('stockFilter').addEventListener('change',renderStock);
 </script><div style="position:fixed;right:18px;bottom:18px;z-index:20"><a href="https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:13px 18px;border-radius:12px;background:#7894ff;color:#08101f;font-weight:800;text-decoration:none;box-shadow:0 10px 32px #0008">Get ORVEX on Codester ↗</a></div>
-<!-- Google Analytics 4 — G-9B1MWQ3J8K; analytics loads only after explicit consent -->
+<!-- Google Analytics 4 — consent-gated, product-aware tracking -->
 <style>
 #nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090a866;border-radius:14px;background:#101827;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
 #nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
@@ -64,17 +64,16 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
 </style>
 <div id="nx-consent" role="dialog" aria-live="polite" aria-label="Preferenze privacy">
   <strong>Preferenze privacy</strong>
-  <p>Questo sito usa Google Analytics solo se acconsenti, per misurare visite e interazioni. Puoi rifiutare i cookie analitici senza limitare la navigazione.</p>
-  <div class="nx-actions">
-    <button class="nx-yes" id="nx-accept">Accetta analytics</button>
-    <button class="nx-no" id="nx-reject">Rifiuta</button>
-  </div>
+  <p>Questo sito utilizza Google Analytics per misurare visite e interazioni solo dopo il tuo consenso. Puoi rifiutare i cookie analitici e continuare a navigare.</p>
+  <div class="nx-actions"><button class="nx-yes" id="nx-accept">Accetta analytics</button><button class="nx-no" id="nx-reject">Rifiuta</button></div>
 </div>
 <button id="nx-cookie-settings" type="button">Impostazioni cookie</button>
 <script>
 (function(){
-  var GA_ID="G-9B1MWQ3J8K";
-  var PRODUCT="orvex";
+  'use strict';
+  var GA_ID='G-9B1MWQ3J8K';
+  var PRODUCT='orvex';
+  var IS_DEMO=true;
   var KEY='nx_analytics_consent_v1';
   var banner=document.getElementById('nx-consent');
   var settings=document.getElementById('nx-cookie-settings');
@@ -83,20 +82,19 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
     if(loaded)return;
     loaded=true;
     window.dataLayer=window.dataLayer||[];
-    function gtag(){dataLayer.push(arguments);}
-    window.gtag=gtag;
-    gtag('consent','default',{
-      analytics_storage:'granted',
-      ad_storage:'denied',
-      ad_user_data:'denied',
-      ad_personalization:'denied'
-    });
-    gtag('js',new Date());
-    gtag('config',GA_ID,{send_page_view:true});
-    var s=document.createElement('script');
-    s.async=true;
-    s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
-    document.head.appendChild(s);
+    window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    window.gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    var script=document.createElement('script');
+    script.async=true;
+    script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+    script.onerror=function(){loaded=false;};
+    document.head.appendChild(script);
+    window.gtag('event','page_view',{page_title:document.title,page_location:location.href,page_path:location.pathname,product:PRODUCT,page_type:IS_DEMO?'demo':'landing'});
+    if(IS_DEMO){
+      window.gtag('event','demo_open',{product:PRODUCT,page_location:location.href,page_title:document.title});
+    }
   }
   function show(){banner.style.display='block';}
   function hide(){banner.style.display='none';}
@@ -104,6 +102,7 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
     try{localStorage.setItem(KEY,value);}catch(e){}
     hide();
     if(value==='granted')loadAnalytics();
+    else if(window.gtag){window.gtag('consent','update',{analytics_storage:'denied'});}
   }
   var saved=null;
   try{saved=localStorage.getItem(KEY);}catch(e){}
@@ -112,14 +111,15 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
   document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
   document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
   settings.addEventListener('click',show);
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('a[href]');
-    if(!a||!window.gtag)return;
-    var href=a.href||'';
-    if(/codester\.com\/items\//i.test(href)){
-      window.gtag('event','codester_click',{product:PRODUCT,destination:href});
-    }else if(/\/crm\/demo\.html|\/erp\/demo\.html/i.test(href)){
-      window.gtag('event','demo_open',{product:PRODUCT,destination:href});
+  document.addEventListener('click',function(event){
+    var link=event.target.closest&&event.target.closest('a[href]');
+    if(!link||!window.gtag)return;
+    var href=link.href||'';
+    if(/(^|\\.)codester\\.com\\/items\\//i.test(href)){
+      window.gtag('event','codester_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
+    }
+    if(/\\/(crm|erp)\\/demo\\.html(?:[?#]|$)/i.test(href)){
+      window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
   },true);
 })();
