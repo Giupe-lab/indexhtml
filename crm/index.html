@@ -55,4 +55,48 @@ body:not(.ready) .app{display:none!important}.auth-screen[hidden],.workspace-scr
 <div class="footer">KLYRO CRM Cloud · Your data, your workspace, your Supabase project</div></main></div>
 <div class="modal-backdrop" id="contactModal"><form class="modal" id="contactForm"><div class="modal-head"><h3 id="modalTitle">Add contact</h3><button type="button" class="close" id="closeModal">×</button></div><input type="hidden" id="contactId"><div class="form-grid"><div class="field"><label for="name">Full name *</label><input id="name" required placeholder="e.g. Alex Morgan"></div><div class="field"><label for="company">Company</label><input id="company" placeholder="Company name"></div><div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="alex@company.com"></div><div class="field"><label for="phone">Phone</label><input id="phone" placeholder="+1 555 000 0000"></div><div class="field"><label for="status">Pipeline stage</label><select id="status"><option>Lead</option><option>Qualified</option><option>Proposal</option><option>Won</option><option>Lost</option></select></div><div class="field"><label for="value">Opportunity value (USD)</label><input id="value" type="number" min="0" step="1" value="0"></div><div class="field full"><label for="notes">Notes</label><textarea id="notes" rows="3" placeholder="Add context, needs or next steps…"></textarea></div></div><div class="modal-actions"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save contact</button></div></form></div>
 <div class="modal-backdrop" id="taskModal"><form class="modal" id="taskForm"><div class="modal-head"><h3>Add follow-up task</h3><button type="button" class="close" id="closeTask">×</button></div><div class="form-grid"><div class="field full"><label for="taskTitle">Task *</label><input id="taskTitle" required placeholder="e.g. Send proposal to Alex"></div><div class="field"><label for="taskDue">Due date</label><input id="taskDue" type="date"></div><div class="field"><label for="taskContact">Related contact</label><select id="taskContact"></select></div></div><div class="modal-actions"><button type="button" class="btn" id="cancelTask">Cancel</button><button class="btn primary" type="submit">Add task</button></div></form></div><div class="toast" id="toast"></div>
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js"></script>
+<!-- KLYRO app GA4 consent tracking -->
+<style>
+#nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090b866;border-radius:14px;background:#151c32;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
+#nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
+#nx-consent p{margin:0 0 13px;color:#c5cfdd}
+#nx-consent .nx-actions{display:flex;gap:9px;flex-wrap:wrap}
+#nx-consent button,#nx-cookie-settings{border:1px solid #8a9ab5;border-radius:8px;padding:9px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#nx-consent .nx-yes{background:#dce8ff;color:#101827;border-color:#dce8ff}
+#nx-consent .nx-no{background:transparent;color:#fff}
+#nx-cookie-settings{position:fixed;z-index:9998;left:12px;bottom:12px;background:#151c32;color:#fff;opacity:.88;font-size:11px;padding:6px 9px}
+@media(max-width:520px){#nx-consent{left:10px;right:10px;bottom:10px;padding:15px}#nx-consent .nx-actions button{flex:1}}
+</style>
+<div id="nx-consent" role="dialog" aria-live="polite" aria-label="Privacy preferences">
+<strong>Privacy preferences</strong>
+<p>Google Analytics measures visits to this KLYRO workspace only after your consent. You can reject analytics cookies and continue using the app.</p>
+<div class="nx-actions"><button class="nx-yes" id="nx-accept" type="button">Accept analytics</button><button class="nx-no" id="nx-reject" type="button">Reject</button></div>
+</div>
+<button id="nx-cookie-settings" type="button">Cookie settings</button>
+<script>
+(function(){
+'use strict';
+var GA_ID='G-9B1MWQ3J8K',KEY='nx_analytics_consent_v1',loaded=false;
+var banner=document.getElementById('nx-consent'),settings=document.getElementById('nx-cookie-settings');
+function loadAnalytics(){
+ if(loaded)return;loaded=true;
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+ window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ window.gtag('js',new Date());
+ window.gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+ var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);s.onerror=function(){loaded=false;};document.head.appendChild(s);
+ window.gtag('event','page_view',{page_title:document.title,page_location:location.href,page_path:location.pathname,product:'klyro',page_type:'app'});
+}
+function choose(v){try{localStorage.setItem(KEY,v);}catch(e){}banner.style.display='none';if(v==='granted')loadAnalytics();else if(window.gtag)window.gtag('consent','update',{analytics_storage:'denied'});}
+var saved=null;try{saved=localStorage.getItem(KEY);}catch(e){}
+if(saved==='granted')loadAnalytics();else if(saved!=='denied')banner.style.display='block';
+document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
+document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
+settings.addEventListener('click',function(){banner.style.display='block';});
+})();
+</script>
+<!-- End KLYRO app GA4 tracking -->
+
+</body></html>
