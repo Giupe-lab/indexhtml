@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="KLYRO CRM — a clean, modern customer relationship management dashboard template."><title>KLYRO CRM — Customer Management</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="KLYRO CRM Cloud — private customer workspaces with Supabase authentication and cloud-synced CRM data."><title>KLYRO CRM — Customer Management</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#7b8498;--line:#e9edf4;--blue:#5267e8;--blue2:#eef0ff;--green:#159b75;--greenbg:#e7f7f1;--amber:#b7791f;--amberbg:#fff5df;--red:#cf5656;--redbg:#fff0f0;--shadow:0 12px 35px rgba(27,39,75,.06);--radius:17px}
@@ -14,7 +14,7 @@ body:not(.ready) .app{display:none!important}.auth-screen[hidden],.workspace-scr
     <div class="auth-brand"><div class="brand-mark">K</div><div><strong>KLYRO</strong><small>CLOUD CRM</small></div></div>
     <h1>Welcome to KLYRO</h1>
     <p class="auth-intro">Sign in to access your cloud customer workspace.</p>
-    <div class="auth-warning" id="authSetupWarning" hidden><b>Setup required</b><br>Replace the Supabase project URL and publishable key placeholders in this file, then reload.</div>
+    <div class="auth-warning" id="authSetupWarning" hidden><b>Setup required</b><br>Replace the Supabase project URL and publishable key placeholders in app.js, then reload.</div>
     <form id="authForm">
       <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@company.com"></div>
       <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="Password"></div>
