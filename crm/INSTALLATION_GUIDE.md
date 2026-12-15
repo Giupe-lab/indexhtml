@@ -84,7 +84,7 @@ The application currently provides one private owner workspace per account. Team
 
 ## 10. Security notes
 
-- Row Level Security is enabled on all five exposed KLYRO tables.
+- Row Level Security is enabled on all four exposed KLYRO tables.
 - Policies restrict workspace, contact, task and activity records to the authenticated workspace owner.
 - The browser uses only the buyer's Publishable key.
 - Never expose a Supabase secret/service-role key in frontend code.
