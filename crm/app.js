@@ -404,7 +404,7 @@ async function start() {
     $('authSubmit').disabled = true;
     $('authToggle').disabled = true;
     $('authReset').disabled = true;
-    showAuth('Set your Supabase project URL and publishable key in index.html, then reload this page.');
+    showAuth('Set your Supabase project URL and publishable key in this app.js file, then reload this page.');
     return;
   }
   $('authSetupWarning').hidden = true;
