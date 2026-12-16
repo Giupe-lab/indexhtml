@@ -24,7 +24,7 @@ const migrations=readdirSync(join(out,'database/migrations')).filter(x=>x.endsWi
 writeFileSync(join(out,'database/migrations/README.md'),'# ORVEX ERP — Database setup\n\nApply every SQL migration below to a new, empty Supabase project, in this exact order. Run one file at a time; stop if any fails.\n\n'+migrations.map((x,i)=>(i+1)+'. `'+x+'`').join('\n')+'\n\nThe first registered user becomes workspace owner when creating the first workspace. Platform Owner is a separate optional global role and is not required for normal company use. Never put a secret/service-role key in browser code.\n');
 let guide=readFileSync(join(out,'INSTALLATION_GUIDE.md'),'utf8');
 guide=guide.replace('The current database is built from the 35 timestamped files in `database/migrations/`.','The current database is built from the ordered SQL files in `database/migrations/`, including the tenant-hardening migration. Apply every listed file in order.');
-guide=guide.replace('4. Check the company profile and default warehouse.','5. Check the company profile and default warehouse.').replace('5. Add a second test user and invite them with a restricted role.','6. Add a second test user and invite them with a restricted role.').replace('6. Confirm that each user sees only the workspace and functions allowed by their role.','7. Confirm that each user sees only the workspace and functions allowed by their role.');
+// Keep the installation guide's original sequential step numbering.
 writeFileSync(join(out,'INSTALLATION_GUIDE.md'),guide);
 writeFileSync(join(out,'README.md'), [
   '# ORVEX ERP — Buyer Package',
