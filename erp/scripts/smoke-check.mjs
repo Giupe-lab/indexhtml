@@ -68,7 +68,10 @@ else pass('Anonymous EXECUTE is revoked from existing public functions');
 if (!publicFunctionDefaults.includes('REVOKE ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC') || !publicFunctionDefaults.includes('REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC')) fail('PUBLIC function execution is not revoked for existing and future public functions');
 else pass('PUBLIC EXECUTE is revoked for existing and future public functions');
 
-if (!demo.includes('AMBIENTE DEMO') || !demo.includes('dati interamente fittizi') || !demo.includes('Nessuna informazione viene inviata o salvata su server')) fail('public demo is missing clear simulated-data disclosure');
+if (!demo.includes('ORVEX demo environment') || !demo.includes('entirely fictional sample data') || !demo.includes('No information is sent to or saved on any server')) fail('public demo is missing clear simulated-data disclosure');
+else pass('Public demo clearly discloses fictional data and no server-side saving');
+if (demo.includes('<optsion') || !demo.includes('<option value=\"all\">')) fail('public demo stock filter contains invalid option markup');
+else pass('Public demo stock filter uses valid HTML option elements');
 const codesterDemoLink = 'https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo';
 if (!demo.includes('href="' + codesterDemoLink + '"') || demo.includes('?ref=giuseppedattilo?ref=')) fail('public demo Codester purchase link is malformed');
 else pass('Public demo Codester purchase link is valid');
