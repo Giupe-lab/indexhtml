@@ -1,6 +1,11 @@
 # ORVEX ERP — User Guide
 
-## Product page and support\n\n- Purchase and product information: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo?ref=giuseppedattilo\n- Buyer support: use the ORVEX item support section on Codester.\n\n## Overview
+## Product page and support
+
+- Purchase and product information: https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo
+- Buyer support: use the ORVEX item support section on Codester.
+
+## Overview
 
 ORVEX is a multi-workspace business operations platform. Each company works in its own workspace. Access to records and actions depends on workspace membership and the assigned role.
 
@@ -9,6 +14,7 @@ The first user should create the company workspace and invite additional users o
 ## Main areas
 
 - **Dashboard:** operational indicators, workspace summaries and recent records.
+- **Analytics & Reports:** date-filtered sales orders, operational income/expenses, purchase totals, open pipeline and low-stock watchlist, with CSV export.
 - **CRM & Sales:** customers, opportunities, quotations, sales orders and fulfilment.
 - **Procurement:** suppliers, purchase orders and receiving.
 - **Inventory:** products, warehouses, stock balances and stock movements.
@@ -20,6 +26,24 @@ The first user should create the company workspace and invite additional users o
 - **Administration:** company profile, workspace switching, members, invitations, roles and audit history.
 
 The exact modules and actions visible to a user depend on their role and permissions.
+
+## CSV import and export
+
+The CRM customer list, supplier register, product catalog, projects and departments support CSV import.
+
+1. Open the relevant list and choose **Modello CSV** to download a template with the exact field keys.
+2. Fill the file using UTF-8 CSV. Keep dates in `YYYY-MM-DD` format; use `true/false` or `si/no` for boolean values.
+3. Choose **Importa CSV** and review the preview before confirming.
+4. Rows with invalid required fields, unsupported values or invalid dates are excluded. Existing customers with the same email, products with the same SKU and suppliers with the same tax ID are skipped as duplicates.
+5. The import is tenant-scoped and writes in batches. If a batch fails after earlier batches succeeded, check the list before attempting another import; do not blindly repeat the file.
+
+CSV export remains available from each supported module. Export contains the full loaded list, not only the current visible page. Related records are not automatically linked during import; import master records first and assign relations in the application.
+
+## Analytics and reports
+
+Open **Analisi e report**, select the date range and choose **Aggiorna report**. The report shows sales orders, posted operational finance movements grouped by category, purchase orders, open pipeline and products at or below their configured minimum stock. Use **Esporta CSV** to download the period's order, finance and purchase rows.
+
+Reports reflect the permissions of the signed-in role. Finance figures are operational records, not statutory accounting, tax reporting or Italian e-invoicing.
 
 ## Suggested first-use sequence
 
