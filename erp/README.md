@@ -13,6 +13,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 - Public interactive demo: https://giupe-lab.github.io/indexhtml/erp/demo.html (read-only presentation with simulated, fictional data; not connected to production records).
 - Buyer installation guide: `BUYER_INSTALLATION_GUIDE.md`.
 - End-user guide: `USER_GUIDE.md`.
+- Latest security and release audit: `SECURITY_AUDIT_2026-12-20.md`.
 - Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
 - Backend: dedicated Supabase project `gumdmiqarhbcsjqhimei`, region EU West (Ireland).
 - Client dependency: Supabase JS `2.49.1`, pinned in `app.js`.
