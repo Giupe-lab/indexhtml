@@ -259,6 +259,7 @@ as $
 declare
   v_employee public.employees%rowtype;
   v_target_user uuid;
+  v_member_count integer;
   v_actor uuid := auth.uid();
 begin
   if v_actor is null then
@@ -280,13 +281,17 @@ begin
     raise exception 'Only owner, admin or HR can link an employee account' using errcode = '42501';
   end if;
 
-  select m.user_id into v_target_user
+  select count(*)::integer, min(m.user_id::text)::uuid
+  into v_member_count, v_target_user
   from public.organization_members m
   where m.organization_id = v_employee.organization_id
     and lower(m.email) = lower(btrim(p_email));
 
-  if v_target_user is null then
+  if v_member_count = 0 then
     raise exception 'No workspace member has this email. Invite the person first, then link the employee profile.' using errcode = 'P0002';
+  end if;
+  if v_member_count <> 1 then
+    raise exception 'More than one workspace member matches this email. Resolve duplicate member records before linking.' using errcode = '21000';
   end if;
   if v_employee.auth_user_id is not null and v_employee.auth_user_id <> v_target_user then
     raise exception 'This employee profile is already linked to another account. Ask an administrator to review it.' using errcode = '23505';
