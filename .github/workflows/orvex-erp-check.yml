@@ -66,6 +66,14 @@ jobs:
             IF to_regclass('public.employee_leave_requests') IS NULL THEN
               RAISE EXCEPTION 'Employee leave request table is missing';
             END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_indexes
+              WHERE schemaname='public'
+                AND tablename='employee_leave_requests'
+                AND indexname='employee_leave_org_employee_fk_idx'
+            ) THEN
+              RAISE EXCEPTION 'Employee leave tenant foreign-key index is missing';
+            END IF;
             IF to_regprocedure('public.submit_employee_leave_request(text,date,date,text)') IS NULL
                OR to_regprocedure('public.review_employee_leave_request(uuid,text,text)') IS NULL
                OR to_regprocedure('public.cancel_employee_leave_request(uuid)') IS NULL
