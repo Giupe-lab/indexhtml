@@ -68,7 +68,7 @@ begin
   if v_user_id is null then
     raise exception 'Authentication required' using errcode = '28000';
   end if;
-  if p_leave_type not in ('annual','sick','parental','unpaid','other') then
+  if p_leave_type is null or p_leave_type not in ('annual','sick','parental','unpaid','other') then
     raise exception 'Invalid leave type' using errcode = '22023';
   end if;
   if p_start_date is null or p_end_date is null or p_end_date < p_start_date then
@@ -158,7 +158,7 @@ begin
   if v_user_id is null then
     raise exception 'Authentication required' using errcode = '28000';
   end if;
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception 'Decision must be approved or rejected' using errcode = '22023';
   end if;
   if p_note is not null and char_length(p_note) > 500 then
