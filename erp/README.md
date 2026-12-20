@@ -19,8 +19,9 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 | Area | Current capabilities |
 |---|---|
 | Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records based on the authenticated tenant's live data |
+| Analytics & Reports | Date-filtered sales, posted finance movements, purchases, open pipeline and low-stock watchlist; CSV export of period data |
 | Public demo | Separate responsive, interactive showcase with fictional company metrics and clearly disclosed simulated data; no Supabase connection or write operations |
-| Data tools | Search in the active module and safe CSV export of records visible to the current role |
+| Data tools | Module search, 25-row pagination, complete tenant-scoped record loading, CSV export and validated CSV import with preview for customers, suppliers, products, projects and departments |
 | CRM & Sales | Customers, opportunities, quotes, quote lines, sales orders and order lines |
 | Procurement | Suppliers, purchase orders and purchase order lines |
 | Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
