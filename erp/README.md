@@ -14,6 +14,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 - Buyer installation guide: `BUYER_INSTALLATION_GUIDE.md`.
 - End-user guide: `USER_GUIDE.md`.
 - HR leave workflow: `database/migrations/20261220190000_employee_leave_requests.sql`.
+- HR foreign-key performance index: `database/migrations/20261220194146_employee_leave_org_employee_fk_index.sql`.
 - Latest security and release audit: `SECURITY_AUDIT_2026-12-20.md`.
 - Frontend: static HTML/CSS/JavaScript hosted on GitHub Pages.
 - Backend: dedicated Supabase project `gumdmiqarhbcsjqhimei`, region EU West (Ireland).
@@ -27,7 +28,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 | Dashboard | Workspace KPIs, operational summaries, six-month income/expense chart and recent records based on the authenticated tenant's live data |
 | Analytics & Reports | Date-filtered sales, posted finance movements, purchases, open pipeline and low-stock watchlist; CSV export of period data |
 | Public demo | Separate responsive, interactive showcase with fictional company metrics and clearly disclosed simulated data; no Supabase connection or write operations |
-| Data tools | Module search, 25-row pagination, complete tenant-scoped record loading, CSV export and validated CSV import with preview for customers, suppliers, products, projects and departments |
+| Data tools | Module search, 25-row pagination, tenant-scoped record loading in 1,000-row API batches, CSV export and validated CSV import with preview for customers, suppliers, products, projects and departments |
 | CRM & Sales | Customers, opportunities, quotes, quote lines, sales orders and order lines |
 | Procurement | Suppliers, purchase orders and purchase order lines |
 | Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
