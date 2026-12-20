@@ -105,6 +105,22 @@ The demo is not the live application. The live application requires your own con
 
 Keep the first owner account secure. Do not share its credentials.
 
+### Optional: assign the Platform Owner
+
+The Platform Owner is a separate, optional global identity. It is not required to operate a normal company workspace; the first workspace creator is already its workspace owner.
+
+If you want the Platform Owner console, first register and confirm the account that should own this ORVEX installation. Then, from the Supabase SQL Editor for **your own project**, run the following query after replacing the email address with that account's exact email:
+
+```sql
+insert into private.platform_owners (user_id, granted_by)
+select id, 'buyer_initial_owner'
+from auth.users
+where lower(email) = lower('owner@example.com')
+on conflict (user_id) do nothing;
+```
+
+Before running it, confirm that the query identifies exactly one registered account. If it identifies no account, finish registration and email confirmation first. Do not grant this identity to ordinary workspace users. Sign out and back in after the assignment; the Platform Owner console should then appear. Do not attempt to assign this role through the browser or by changing a workspace role.
+
 ## 9. Verify the installation before using real data
 
 Complete the manual tests in `QA_CHECKLIST.md`, especially:
