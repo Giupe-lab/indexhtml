@@ -75,7 +75,8 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [x] Add reviewer RPC restricted to owner/admin/manager/HR roles, with audit history and requester notification.
 - [x] Add requester cancellation RPC for pending requests only.
 - [x] Add HR and workflow UI for request submission, review and cancellation.
-- [ ] Link at least one active employee profile to each test account using `employees.auth_user_id`.
+- [x] Add an HR-only account-link action that resolves an existing workspace member by exact email through a role-checked RPC and records the link in the audit log.
+- [ ] Link at least one active employee profile to each test account using the HR **Collega account** action.
 - [ ] Verify an employee can submit and view only their own request.
 - [ ] Verify HR/manager can view and decide requests in the same workspace.
 - [ ] Verify a user from a second workspace cannot read or review the request.
