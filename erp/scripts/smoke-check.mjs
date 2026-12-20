@@ -102,7 +102,7 @@ const importMarkers = [
   'Nessun dato è stato ancora modificato',
   "db.from(item.table).insert(batch)",
   "const selected=f.options.includes(v)?v:f.options.find(option=>String(labels[option]||option).toLowerCase()===v.toLowerCase())",
-  "typeof value==='object'?JSON.stringify(value):String(value)",
+  "typeof value==='object'?JSON.stringify(value):value",
   "typeof value==='string'&&/^[=+\\-@]/.test(s)"
 ];
 for (const marker of importMarkers) {
