@@ -8,12 +8,13 @@
 
 - Supabase project status: `ACTIVE_HEALTHY`.
 - Region: EU West (Ireland).
-- GitHub Actions workflow `ORVEX ERP checks`: successful for the HR release source commit `9d17513e7a30b2c88166c09df6334b221453ce82` (PR run `50665996029`); the post-merge workflow is running separately.
+- GitHub Actions workflow `ORVEX ERP checks`: successful for the post-merge source commit `525e946239a5929dde64a67d9a923d5b1d777094` (push run `50666425503`, run number 276), including fresh-database migration application and buyer ZIP creation.
 - PostgreSQL catalogue query: 31 public application tables; all 31 have Row Level Security enabled.
 - PostgreSQL catalogue query: 118 policies on public tables.
 - Policy review query: no public table policy with an unconditional `USING (true)` or `WITH CHECK (true)`; no policy targets `anon`.
 - Grants query: no direct `anon` table grants on public tables.
 - Function review: no application-owned public function was found executable by `anon`. The four new HR RPCs are `SECURITY DEFINER`, granted to `authenticated`, and have no `anon`/`PUBLIC` execute grant. The 376 catalogue-level `anon` execute privileges returned by the broad query belong to extension-owned functions, not application RPCs. The advisor's public-extension warning is associated with `btree_gist`, installed in `public` and owned by the Supabase-managed `supabase_admin` role; do not treat extension-owned helper functions as ORVEX RPC endpoints.
+- HR performance: the Supabase advisor initially identified a missing index on the `(organization_id, employee_id)` foreign key. Migration `20261220194146_employee_leave_org_employee_fk_index.sql` has been applied live; catalogue verification confirms `employee_leave_org_employee_fk_idx` exists, and the missing-FK-index finding is no longer reported.
 - HR leave workflow: `employee_leave_requests` has RLS enabled and one workspace-scoped SELECT policy; direct `anon` table grants are zero. The four authenticated RPCs handle account linking, employee-bound submission, manager/HR review, and requester cancellation. Requests include overlap protection, audit entries and notifications. Browser acceptance and cross-workspace role tests remain open.
 - Existing database regression tests documented in `QA_CHECKLIST.md` cover tenant separation, cross-tenant read/write rejection, approval membership revocation, inventory cost valuation, and workspace provisioning. These are SQL-level tests, not complete browser end-to-end tests.
 
@@ -33,7 +34,7 @@ Documentation: https://supabase.com/docs/guides/database/database-linter?lint=00
 
 ### Informational — unused indexes
 
-The advisor reports unused indexes across schemas, including `bookly_pro`. This is not sufficient evidence to drop them: the project has a limited workload history and some indexes support infrequent but important operations. Do not remove indexes without workload measurements and a dependency review.
+The advisor reports unused indexes across schemas, including `bookly_pro` and other low-usage objects. The HR foreign-key index finding has been fixed; the remaining unused-index findings are informational. This is not sufficient evidence to drop them: the project has a limited workload history and some indexes support infrequent but important operations. Do not remove indexes without workload measurements and a dependency review.
 
 ## Release blockers still open
 
