@@ -56,7 +56,7 @@ if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY---
 else pass('No obvious service-role/private-key markers in browser JS');
 if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
 
-if (!html.includes('app.js?v=20261220-reports-04')) fail('app.js cache-busting version is missing or stale');
+if (!html.includes('app.js?v=20261220-reports-05')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
 if (!inventoryCostFix.includes('SELECT COALESCE(p.cost_price, 0)') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
 else pass('Sales fulfilment stock issues use product cost price');
@@ -87,7 +87,7 @@ if (!landing.includes('og:title') || !landing.includes('href="./demo.html"') || 
 else pass('Public product landing page is read-only and links only to the public demo');
 if (!publicRoot.includes('ORVEX ERP') || !publicRoot.includes('href="./demo.html"') || publicRoot.includes('app.js?v=')) fail('public root is not the product landing page or exposes the operational app');
 else pass('Public /erp/ route serves the product landing page, not the operational application');
-if (!html.includes('app.js?v=20261220-reports-04')) fail('separate authenticated app route is missing its JS bundle');
+if (!html.includes('app.js?v=20261220-reports-05')) fail('separate authenticated app route is missing its JS bundle');
 else pass('Authenticated application is isolated at app.html');
 
 
@@ -102,7 +102,8 @@ const importMarkers = [
   'Nessun dato è stato ancora modificato',
   "db.from(item.table).insert(batch)",
   "const selected=f.options.includes(v)?v:f.options.find(option=>String(labels[option]||option).toLowerCase()===v.toLowerCase())",
-  "typeof value==='object'?JSON.stringify(value):String(value)"
+  "typeof value==='object'?JSON.stringify(value):String(value)",
+  "typeof value==='string'&&/^[=+\\-@]/.test(s)"
 ];
 for (const marker of importMarkers) {
   if (!app.includes(marker)) fail(`missing CSV import marker: ${marker}`);
