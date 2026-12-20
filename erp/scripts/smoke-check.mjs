@@ -6,6 +6,7 @@ const app = readFileSync('erp/app.js', 'utf8');
 const demo = readFileSync('erp/demo.html', 'utf8');
 const landing = readFileSync('erp/landing.html', 'utf8');
 const readme = readFileSync('erp/README.md', 'utf8');
+const productOverview = readFileSync('erp/PRODUCT_OVERVIEW.md', 'utf8');
 const securityAudit = readFileSync('erp/SECURITY_AUDIT_2026-12-20.md', 'utf8');
 const ownerSeed = readFileSync('erp/database/migrations/20261129113620_platform_owner_identity.sql', 'utf8');
 const ownerGuard = readFileSync('erp/database/migrations/20261129113852_platform_owner_invoker_rls.sql', 'utf8');
@@ -202,3 +203,27 @@ for (const marker of reportMarkers) {
 if (reportMarkers.every((marker) => app.includes(marker))) pass('Date-filtered reporting and CSV export markers are present');
 
 if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
+
+
+const productPresentationMarkers = [
+  'id="flussi"',
+  'id="modularita"',
+  'id="trasparenza"',
+  'Stripe non è necessario',
+  'Non incluso nella versione attuale',
+  'Acquista su Codester · $21'
+];
+for (const marker of productPresentationMarkers) {
+  if (!publicRoot.includes(marker)) fail(`public product presentation is missing: ${marker}`);
+}
+const overviewMarkers = [
+  'Included capabilities',
+  'Optional integrations and customization',
+  'Not included in the current standard build',
+  'Stripe checkout',
+  'Current Codester price'
+];
+for (const marker of overviewMarkers) {
+  if (!productOverview.includes(marker)) fail(`product overview is missing: ${marker}`);
+}
+if (productPresentationMarkers.every((marker) => publicRoot.includes(marker)) && overviewMarkers.every((marker) => productOverview.includes(marker))) pass('Customer-facing presentation distinguishes current features, buyer setup, optional integrations and excluded scope');
