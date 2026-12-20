@@ -28,7 +28,7 @@ ORVEX is managed as an independent product. This roadmap is a living release pla
 - [ ] Ensure searchable/paginated lists remain usable with larger datasets.
 - [ ] Verify currency, date, decimal, tax and timezone formatting.
 - [ ] Complete role-by-role workflows for sales, purchasing, inventory, finance, HR and approvals.
-- [x] Implement employee leave requests with tenant-scoped RLS, employee-bound submission, role-restricted review, cancellation, audit trail and notifications (browser acceptance tests remain open).
+- [x] Implement employee leave requests with tenant-scoped RLS, employee-bound submission, role-restricted review, cancellation, audit trail, notifications and secure HR account linking (browser acceptance tests remain open).
 - [ ] Review accessibility: keyboard navigation, focus states, contrast and semantic labels.
 - [ ] Validate responsive layouts on mobile, tablet and desktop.
 
