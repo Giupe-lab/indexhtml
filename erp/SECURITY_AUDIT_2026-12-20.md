@@ -1,0 +1,59 @@
+# ORVEX ERP — Security and release audit
+
+**Audit date:** 20 December 2026  
+**Scope:** ORVEX application repository `Giupe-lab/indexhtml/erp` and its connected Supabase project.  
+**Purpose:** Record verified controls, current warnings and release blockers. This is an internal engineering review, not a certification or independent penetration test.
+
+## Verified live status
+
+- Supabase project status: `ACTIVE_HEALTHY`.
+- Region: EU West (Ireland).
+- GitHub Actions workflow `ORVEX ERP checks`: successful for commit `951868b6f1afcd996df7cee18e1f43ff65a20dc4` (run `50626534968`).
+- PostgreSQL catalogue query: 30 public application tables; all 30 have Row Level Security enabled.
+- PostgreSQL catalogue query: 117 policies on public tables.
+- Policy review query: no public table policy with an unconditional `USING (true)` or `WITH CHECK (true)`; no policy targets `anon`.
+- Grants query: no direct `anon` table grants on public tables.
+- Function review: no application-owned public function was found executable by `anon`. The advisor's public-extension warning is associated with `btree_gist`, installed in `public` and owned by the Supabase-managed `supabase_admin` role; do not treat extension-owned helper functions as ORVEX RPC endpoints.
+- Existing database regression tests documented in `QA_CHECKLIST.md` cover tenant separation, cross-tenant read/write rejection, approval membership revocation, inventory cost valuation, and workspace provisioning. These are SQL-level tests, not complete browser end-to-end tests.
+
+## Current Supabase advisor findings
+
+### Warning — leaked password protection disabled
+
+Supabase Auth's compromised-password check is disabled. The project is on the Free plan; the existing product documentation records this protection as a Pro-and-above feature. Keep strong password requirements and review MFA options, but do not claim this control is enabled. Reassess if the plan changes.
+
+Documentation: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+
+### Warning — extension installed in public
+
+The `btree_gist` extension is installed in the exposed `public` schema. The same database contains a separate `bookly_pro` schema and an exclusion constraint/index using this extension. No live relocation was attempted: first prepare and test a migration that preserves extension operator-class dependencies and existing indexes, then apply it in a controlled release.
+
+Documentation: https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public
+
+### Informational — unused indexes
+
+The advisor reports unused indexes across schemas, including `bookly_pro`. This is not sufficient evidence to drop them: the project has a limited workload history and some indexes support infrequent but important operations. Do not remove indexes without workload measurements and a dependency review.
+
+## Release blockers still open
+
+The following must be completed before unrestricted customer onboarding:
+
+1. Full browser/API end-to-end tests with at least two organizations and each role, including cross-tenant read, insert, update and delete attempts.
+2. Live verification of signup, email confirmation, password recovery, invitation acceptance, redirect URLs and production email delivery.
+3. Full browser verification of uploads and signed downloads with two separate organizations.
+4. Backup configuration and a successful restore drill; monitoring, alerting and incident-response procedures.
+5. Accessibility and compatibility checks across current desktop/mobile browsers.
+6. Independent security review and GDPR/legal documentation.
+7. Italian statutory accounting and electronic invoicing (SDI/XML, VAT/tax rules, credit notes, numbering and retention) remain out of scope. Current invoices and finance movements are operational records only, not certified accounting or tax documents.
+
+## Product engineering priorities
+
+1. Close the browser/API acceptance suite and release gates before adding more high-risk workflows.
+2. Improve large-dataset performance with measured server-side filtering/pagination and export jobs; current list views load tenant records in pages from the API and paginate the retrieved set in the browser.
+3. Add a customer-facing portal only with dedicated tenant-scoped policies, invitation/identity model and separate acceptance tests.
+4. Add HR attendance/leave, POS and fixed-assets only after their data model, permissions, audit trail and transactional workflows are designed and tested.
+5. Keep the Codester list price unchanged at **$21** while increasing verified product value and documentation quality.
+
+## Integrity note
+
+The public demo is a separate, read-only presentation with fictional sample data. Its simulated actions are not live ERP operations. The live application uses authenticated Supabase access and tenant-scoped database policies. Never describe demo interactions as completed business transactions.
