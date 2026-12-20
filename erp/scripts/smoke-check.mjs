@@ -202,9 +202,6 @@ for (const marker of reportMarkers) {
 }
 if (reportMarkers.every((marker) => app.includes(marker))) pass('Date-filtered reporting and CSV export markers are present');
 
-if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
-
-
 const productPresentationMarkers = [
   'id="flussi"',
   'id="modularita"',
@@ -227,3 +224,7 @@ for (const marker of overviewMarkers) {
   if (!productOverview.includes(marker)) fail(`product overview is missing: ${marker}`);
 }
 if (productPresentationMarkers.every((marker) => publicRoot.includes(marker)) && overviewMarkers.every((marker) => productOverview.includes(marker))) pass('Customer-facing presentation distinguishes current features, buyer setup, optional integrations and excluded scope');
+if (landing === publicRoot) pass('Legacy landing route is synchronized with the public product presentation');
+else fail('legacy landing route is out of sync with the public product presentation');
+
+if (process.exitCode !== 1) console.log('ORVEX static smoke checks passed.');
