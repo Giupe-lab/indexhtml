@@ -59,6 +59,7 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [ ] Export a CSV and confirm all records are included, not only the visible page.
 - [ ] Download each supported CSV template and import valid customer, supplier, product, project and department rows.
 - [ ] Verify quoted commas/semicolons, escaped quotes, UTF-8 text and multiline CSV cells.
+- [ ] Export then re-import a supported module CSV and verify numeric, date, boolean and enum values round-trip without display-format corruption.
 - [ ] Verify missing required columns, invalid email, impossible dates, invalid enum values and malformed CSV are rejected before writes.
 - [ ] Verify duplicate customer email, product SKU and supplier tax ID rows are skipped.
 - [ ] Verify CSV imports cannot write outside the active organization and cannot set IDs or organization IDs from the uploaded file.
