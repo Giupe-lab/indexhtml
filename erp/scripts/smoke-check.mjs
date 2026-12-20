@@ -136,7 +136,8 @@ const leaveMarkers = [
   'cancel_employee_leave_request',
   'link_employee_account',
   'employee_leave_select',
-  'private.has_org_role'
+  'private.has_org_role',
+  'pg_advisory_xact_lock'
 ];
 for (const marker of leaveMarkers) {
   if (!leaveMigration.includes(marker)) fail(`leave workflow migration is missing: ${marker}`);
