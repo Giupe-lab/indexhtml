@@ -114,8 +114,8 @@ if (accessibilityMarkers.every((marker) => html.includes(marker))) pass('Applica
 const auditMarkers = [
   '20 December 2026',
   'ACTIVE_HEALTHY',
-  '30 public application tables',
-  '117 policies',
+  '31 public application tables',
+  '118 policies',
   'leaked password protection disabled',
   'btree_gist',
   'not a certification or independent penetration test',
