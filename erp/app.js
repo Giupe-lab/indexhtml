@@ -204,7 +204,7 @@ async function renderConfig(item,host){
  $('[data-new]',host)?.addEventListener('click',()=>openEditor(item,null,async()=>refresh(page)));
  $('[data-export]',host)?.addEventListener('click',()=>{
   const headers=item.cols.map(col=>Array.isArray(col)?col[1]:col.label);
-  const matrix=rows.map(row=>item.cols.map(col=>{const key=Array.isArray(col)?col[0]:col.key;let value=row[key];if(!Array.isArray(col)&&col.relation)value=maps[col.relation.table]?.[value]||value;return fmtCell(key,value);}));
+  const matrix=rows.map(row=>item.cols.map(col=>{const key=Array.isArray(col)?col[0]:col.key;let value=row[key];if(!Array.isArray(col)&&col.relation)value=maps[col.relation.table]?.[value]||value;return value===null||value===undefined?'':typeof value==='object'?JSON.stringify(value):String(value);}));
   const quote=value=>{let s=String(value??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
   const csv='\ufeff'+[headers,...matrix].map(line=>line.map(quote).join(';')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -274,9 +274,9 @@ async function importCsv(item,existingRows){
      if(f.type==='relation'){errors.push(f.label+': importa prima i record collegati e selezionali manualmente');return;}
      if(f.type==='number'){v=Number(v.replace(',','.'));if(!Number.isFinite(v))errors.push(f.label+': numero non valido');else value[f.name]=v;}
      else if(f.type==='boolean'){const flag=v.toLowerCase();if(['true','1','si','sì','yes'].includes(flag))value[f.name]=true;else if(['false','0','no'].includes(flag))value[f.name]=false;else errors.push(f.label+': usa sì/no o true/false');}
-     else if(f.type==='select'){if(!f.options.includes(v))errors.push(f.label+': valore non ammesso ('+v+')');else value[f.name]=v;}
+     else if(f.type==='select'){const selected=f.options.includes(v)?v:f.options.find(option=>String(labels[option]||option).toLowerCase()===v.toLowerCase());if(!selected)errors.push(f.label+': valore non ammesso ('+v+')');else value[f.name]=selected;}
      else if(f.type==='email'){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errors.push(f.label+': email non valida');else value[f.name]=v;}
-     else if(f.type==='date'){const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);const date=match?new Date(Number(match[1]),Number(match[2])-1,Number(match[3])):null;if(!match||date.getFullYear()!==Number(match[1])||date.getMonth()!==Number(match[2])-1||date.getDate()!==Number(match[3]))errors.push(f.label+': usa una data valida in formato AAAA-MM-GG');else value[f.name]=v;}
+     else if(f.type==='date'){let match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!match){const local=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);if(local)match=[v,local[3],local[2].padStart(2,'0'),local[1].padStart(2,'0')];}const date=match?new Date(Number(match[1]),Number(match[2])-1,Number(match[3])):null;if(!match||date.getFullYear()!==Number(match[1])||date.getMonth()!==Number(match[2])-1||date.getDate()!==Number(match[3]))errors.push(f.label+': usa una data valida in formato AAAA-MM-GG o GG/MM/AAAA');else value[f.name]=match[1]+'-'+match[2]+'-'+match[3];}
      else value[f.name]=v;
     });
     if(errors.length)issues.push({line:index+2,errors});
