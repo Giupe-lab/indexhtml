@@ -14,7 +14,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Default privileges prevent future public-schema functions created by `postgres` from inheriting PUBLIC EXECUTE.
 - [ ] Review grants/default ACLs for any future Supabase-managed objects created by `supabase_admin` (its defaults are not modifiable by the current migration role).
 
-- [x] GitHub Actions ORVEX static smoke workflow completed successfully (run 25).
+- [x] GitHub Actions ORVEX checks completed successfully on 20 December 2026 (run 276; syntax, smoke checks, buyer package build and fresh-database migration test).
 - [x] Navigation-to-section consistency passes.
 - [x] Platform Owner gate and route guard checks pass.
 - [x] Migration identity and least-privilege checks pass.
@@ -22,13 +22,14 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Future public RPC functions created by the `postgres` migration owner do not inherit anonymous EXECUTE.
 - [x] No obvious privileged credentials are detected in client code.
 - [x] The workflow is documented as a static gate only, not an E2E/security certification.
-- [x] Catalogue audit: all 30 public tables have RLS enabled and at least one policy; private document storage has authenticated organization-scoped policies.
+- [x] Catalogue audit: all 31 public tables have RLS enabled and at least one policy; private document storage has authenticated organization-scoped policies.
 - [x] Rolled-back RLS test under the `authenticated` role: the active workspace member could read a tenant fixture; a non-member UUID could neither read nor insert into that tenant.
 - [x] Rolled-back approval-policy regression test: after removing the requester’s workspace membership inside the test transaction, their own approval request was no longer visible.
 - [x] Two-workspace RLS policy test (2026-11-29): two separately registered Auth users and their distinct workspaces were confirmed in Supabase; under the `authenticated` database role with each user's real JWT subject set in a rolled-back SQL test, each identity read its own customer fixture and could not read the other tenant's fixture; a cross-tenant customer INSERT was rejected by RLS; no test rows remained afterward.
 - [x] Extended two-workspace RLS regression (2026-12-10): under the authenticated database role, the first workspace owner could not read, update or delete the second workspace's customer; a cross-tenant INSERT was rejected by RLS; the second workspace owner could read and update its own customer. Update tests were rolled back.
 - [x] Private Storage policy regression (2026-12-10): a temporary object-metadata probe under the private `orvex-documents` bucket was visible to its own workspace member and invisible to the other workspace member; the probe was removed through the Storage lifecycle cleanup function. This validates SQL RLS visibility, not a full browser upload/download.
-- [x] Re-audited all 30 public tables: RLS enabled and policies present; all four Storage policies for `orvex-documents` target `authenticated` and require organization membership based on the first folder segment.
+- [x] Re-audited all 31 public tables: RLS enabled and policies present; all four Storage policies for `orvex-documents` target `authenticated` and require organization membership based on the first folder segment.
+- [x] Added the composite index `employee_leave_org_employee_fk_idx` for the HR employee/workspace foreign key; verified its presence on the live database and added a fresh-install CI assertion.
 - [x] Re-audited business RPC grants: relevant public RPC wrappers have no anonymous EXECUTE and retain authenticated EXECUTE.
 
 **Test boundary:** the two-workspace check above exercises database RLS with the two real Auth user IDs, but it is not yet a full browser/Data API test using each account's live access token. Cross-tenant update/delete and Storage-object access still require end-to-end verification.
