@@ -32,7 +32,7 @@ The exact modules and actions visible to a user depend on their role and permiss
 The CRM customer list, supplier register, product catalog, projects and departments support CSV import.
 
 1. Open the relevant list and choose **Modello CSV** to download a template with the exact field keys.
-2. Fill the file using UTF-8 CSV. Keep dates in `YYYY-MM-DD` format; use `true/false` or `si/no` for boolean values.
+2. Fill the file using UTF-8 CSV. Keep dates in `YYYY-MM-DD` or `DD/MM/YYYY` format; use `true/false` or `si/no` for boolean values. Exports preserve raw numeric, date and enum values so they can be imported again without currency/date display formatting.
 3. Choose **Importa CSV** and review the preview before confirming.
 4. Rows with invalid required fields, unsupported values or invalid dates are excluded. Existing customers with the same email, products with the same SKU and suppliers with the same tax ID are skipped as duplicates.
 5. The import is tenant-scoped and writes in batches. If a batch fails after earlier batches succeeded, check the list before attempting another import; do not blindly repeat the file.
