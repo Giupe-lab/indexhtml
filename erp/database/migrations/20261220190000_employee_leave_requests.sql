@@ -295,8 +295,9 @@ begin
   select count(*)::integer, min(m.user_id::text)::uuid
   into v_member_count, v_target_user
   from public.organization_members m
+  join auth.users u on u.id = m.user_id
   where m.organization_id = v_employee.organization_id
-    and lower(m.email) = lower(btrim(p_email));
+    and lower(u.email) = lower(btrim(p_email));
 
   if v_member_count = 0 then
     raise exception 'No workspace member has this email. Invite the person first, then link the employee profile.' using errcode = 'P0002';
