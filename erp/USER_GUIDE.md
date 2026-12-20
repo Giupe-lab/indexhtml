@@ -79,7 +79,7 @@ Finance provides operational income/expense records, invoice workflow records an
 
 The HR and Workflow areas include an employee leave-request process.
 
-1. An employee must have an active employee profile linked to their signed-in account by HR.
+1. HR creates the employee profile, then uses **Collega account** on that employee row and enters the exact email of an existing workspace member. Invite the person to the workspace first if they are not yet a member.
 2. Open **Approvazioni e workflow** (or **Risorse umane**) and choose **Nuova richiesta**.
 3. Select the leave type and date range. Add only an organizational note; do not enter medical details or sensitive health information.
 4. The request is routed to authorized workspace reviewers (owner, admin, manager or HR).
