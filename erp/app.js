@@ -69,7 +69,7 @@ const modules = {
   {table:'audit_logs',title:'Registro attività',key:'id',readOnly:true,fields:[],cols:[['action','Azione'],['entity_type','Modulo'],['entity_id','Record'],['actor_user_id','Utente'],['created_at','Data']]}
  ]}
 };
-const pageTitles={overview:'Dashboard',sales:'CRM e vendite',procurement:'Acquisti e fornitori',inventory:'Magazzino',projects:'Progetti e attività',finance:'Finanza',hr:'Risorse umane',documents:'Documenti',workflow:'Approvazioni',admin:'Utenti e impostazioni',platform:'Console piattaforma'};
+const pageTitles={overview:'Dashboard',reports:'Analisi e report',sales:'CRM e vendite',procurement:'Acquisti e fornitori',inventory:'Magazzino',projects:'Progetti e attività',finance:'Finanza',hr:'Risorse umane',documents:'Documenti',workflow:'Approvazioni',admin:'Utenti e impostazioni',platform:'Console piattaforma'};
 function toast(message){const el=$('#toast');el.textContent=message;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',4300);}
 function authGate(){
  document.body.classList.add('orvex-lock');
@@ -127,8 +127,8 @@ async function checkPlatformOwner(){
  try{const {data,error}=await db.rpc('is_platform_owner');if(error||data!==true)return;platformOwner=true;const nav=$('[data-page="platform"]');if(nav){nav.hidden=false;nav.title='Console globale ORVEX';} }catch(e){platformOwner=false;}
 }
 function applyNavigationAccess(){
- const all=['overview','sales','procurement','inventory','projects','finance','hr','documents','workflow','admin'];
- const access={owner:all,admin:all,manager:['overview','sales','procurement','inventory','projects','documents','workflow'],sales:['overview','sales','procurement','inventory','projects','documents','workflow'],finance:['overview','sales','procurement','inventory','projects','finance','documents','workflow'],hr:['overview','projects','hr','documents','workflow'],employee:['overview','projects','workflow']};
+ const all=['overview','reports','sales','procurement','inventory','projects','finance','hr','documents','workflow','admin'];
+ const access={owner:all,admin:all,manager:['overview','reports','sales','procurement','inventory','projects','documents','workflow'],sales:['overview','reports','sales','procurement','inventory','projects','documents','workflow'],finance:['overview','reports','sales','procurement','inventory','projects','finance','documents','workflow'],hr:['overview','projects','hr','documents','workflow'],employee:['overview','projects','workflow']};
  const allowed=access[role]||['overview','projects'];
  document.querySelectorAll('.navitem[data-page]').forEach(b=>{b.hidden=!allowed.includes(b.dataset.page)&&!(b.dataset.page==='platform'&&platformOwner);});
 }
@@ -412,8 +412,60 @@ async function inviteMember(){
 async function openNotifications(){
  try{const rows=await fetchRows('notifications','created_at');const own=rows.filter(x=>x.user_id===user.id);const unread=own.filter(x=>!x.read_at);if(!own.length){toast('Non ci sono notifiche.');return;}const back=document.createElement('div');back.className='modal-back';back.innerHTML='<div class="modal"><h2>Notifiche</h2><p class="hint">'+unread.length+' notifiche non lette</p><div>'+own.slice(0,30).map(n=>'<div class="orvcard" style="margin:8px 0"><b>'+esc(n.title)+'</b><p class="hint">'+esc(n.body||'')+'</p><small class="toolbar-note">'+new Date(n.created_at).toLocaleString('it-IT')+'</small>'+(n.read_at?'':' <button class="btn" data-read="'+n.id+'">Segna letta</button>')+'</div>').join('')+'</div><div class="modal-foot"><button class="btn" data-close>Chiudi</button></div></div>';document.body.appendChild(back);$('[data-close]',back).onclick=()=>back.remove();back.querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.read).eq('user_id',user.id);if(error)toast(error.message);else{b.parentElement.remove();toast('Notifica aggiornata.');}});}catch(e){toast(e.message);}
 }
+async function renderReports(){
+ const host=$('#reports');
+ const today=new Date(),start=new Date(today);start.setDate(start.getDate()-29);
+ const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+ host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX BUSINESS INTELLIGENCE</div><h1 class="h1">Analisi e report</h1><div class="sub">Indicatori operativi basati sui dati registrati nel workspace. I movimenti finanziari sono gestionali e non costituiscono contabilità fiscale.</div></div><div class="orvcard"><div class="orvhead"><div><h2>Periodo di analisi</h2><p>Seleziona un intervallo per vendite, acquisti e movimenti finanziari.</p></div><div class="orvhead-actions"><label class="toolbar-note">Dal <input id="report-from" type="date" value="'+iso(start)+'"></label><label class="toolbar-note">Al <input id="report-to" type="date" value="'+iso(today)+'"></label><button class="btn primary" id="report-refresh">Aggiorna report</button><button class="btn" id="report-export">Esporta CSV</button></div></div><div id="report-content"><div class="orvempty">Caricamento report…</div></div></div>';
+ const load=async()=>{
+  const from=$('#report-from').value,to=$('#report-to').value;
+  if(!from||!to||from>to){toast('Intervallo date non valido.');return;}
+  const result=await Promise.all([
+   safeRows('sales_orders','order_date'),
+   safeRows('finance_transactions','transaction_date'),
+   safeRows('deals','created_at'),
+   safeRows('purchase_orders','order_date'),
+   safeRows('products','updated_at'),
+   safeRows('customers','created_at')
+  ]);
+  const [ordersR,financeR,dealsR,purchasesR,productsR,customersR]=result;
+  const inRange=(v)=>{const d=String(v||'').slice(0,10);return d&&d>=from&&d<=to;};
+  const orders=ordersR.rows.filter(x=>inRange(x.order_date));
+  const tx=financeR.rows.filter(x=>inRange(x.transaction_date)&&x.status==='posted');
+  const deals=dealsR.rows.filter(x=>!['won','lost'].includes(x.stage));
+  const purchases=purchasesR.rows.filter(x=>inRange(x.order_date));
+  const products=productsR.rows;
+  const customers=Object.fromEntries(customersR.rows.map(x=>[x.id,x.name]));
+  const totalOrders=orders.reduce((a,x)=>a+Number(x.total||0),0);
+  const income=tx.filter(x=>x.kind==='income').reduce((a,x)=>a+Number(x.amount||0),0);
+  const expense=tx.filter(x=>x.kind==='expense').reduce((a,x)=>a+Number(x.amount||0),0);
+  const pipeline=deals.reduce((a,x)=>a+Number(x.amount||0),0);
+  const lowStock=products.filter(x=>x.stock_min!==null&&x.stock_min!==undefined&&Number(x.stock_qty||0)<=Number(x.stock_min));
+  const cards=[
+   ['Ordini vendita',orders.length, money(totalOrders)+' valore ordini nel periodo'],
+   ['Entrate registrate',financeR.error?'—':money(income),'Movimenti in stato registrato'],
+   ['Uscite registrate',financeR.error?'—':money(expense),'Movimenti in stato registrato'],
+   ['Pipeline aperta',money(pipeline),deals.length+' opportunità aperte']
+  ];
+  const errors=result.filter(x=>x.error).map(x=>x.error);
+  const categoryTotals={};
+  tx.forEach(x=>{const k=(x.kind==='income'?'Entrata · ':'Uscita · ')+(x.category||'Senza categoria');categoryTotals[k]=(categoryTotals[k]||0)+Number(x.amount||0);});
+  const categories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]);
+  const recentOrders=[...orders].sort((a,b)=>String(b.order_date).localeCompare(String(a.order_date))).slice(0,10);
+  host.querySelector('#report-content').innerHTML='<div class="metrics">'+cards.map(x=>'<div class="card"><div class="metrichead">'+esc(x[0])+'</div><div class="value">'+esc(String(x[1]))+'</div><div class="carddesc">'+esc(x[2])+'</div></div>').join('')+'</div><div class="module-grid" style="margin-top:14px"><div class="orvcard"><div class="orvhead"><div><h2>Ordini di vendita</h2><p>'+orders.length+' ordini nel periodo selezionato</p></div></div>'+(recentOrders.length?'<div class="orvwrap"><table class="orvtable"><thead><tr><th>Ordine</th><th>Cliente</th><th>Data</th><th>Stato</th><th>Totale</th></tr></thead><tbody>'+recentOrders.map(x=>'<tr><td>'+esc(x.order_number||'—')+'</td><td>'+esc(customers[x.customer_id]||'—')+'</td><td>'+esc(dateFmt(x.order_date))+'</td><td>'+esc(labels[x.status]||x.status||'—')+'</td><td>'+esc(money(x.total))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orvempty">Nessun ordine nel periodo.</div>')+'</div><div class="orvcard"><div class="orvhead"><div><h2>Movimenti per categoria</h2><p>Solo movimenti registrati, non bozze.</p></div></div>'+(categories.length?'<div class="orvwrap"><table class="orvtable"><thead><tr><th>Categoria</th><th>Importo</th></tr></thead><tbody>'+categories.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(money(x[1]))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orvempty">'+(financeR.error?'Dati finanziari non disponibili per il ruolo corrente.':'Nessun movimento registrato nel periodo.')+'</div>')+'</div><div class="orvcard"><div class="orvhead"><div><h2>Acquisti</h2><p>'+purchases.length+' ordini di acquisto nel periodo · '+money(purchases.reduce((a,x)=>a+Number(x.total||0),0))+'</p></div></div><div class="hint">Valori derivati dagli ordini di acquisto registrati nel workspace.</div></div><div class="orvcard"><div class="orvhead"><div><h2>Scorte da controllare</h2><p>'+lowStock.length+' prodotti alla soglia minima o sotto soglia.</p></div></div>'+(lowStock.length?'<div class="orvwrap"><table class="orvtable"><thead><tr><th>SKU</th><th>Prodotto</th><th>Giacenza</th><th>Scorta minima</th></tr></thead><tbody>'+lowStock.slice(0,20).map(x=>'<tr><td>'+esc(x.sku||'—')+'</td><td>'+esc(x.name)+'</td><td>'+esc(String(x.stock_qty??0))+'</td><td>'+esc(String(x.stock_min??0))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orvempty">Nessun prodotto sotto scorta minima, oppure nessuna soglia configurata.</div>')+'</div></div>'+(errors.length?'<div class="orvempty" style="margin-top:12px">Alcune sezioni non sono disponibili per i permessi correnti o per un errore di lettura. I dati accessibili restano visibili.</div>':'');
+  $('#report-export').onclick=()=>{
+   const lines=[['Tipo','Data','Riferimento','Stato','Importo'],...orders.map(x=>['Ordine vendita',x.order_date,x.order_number,x.status,x.total]),...tx.map(x=>[x.kind==='income'?'Entrata':'Uscita',x.transaction_date,x.description,x.status,x.amount]),...purchases.map(x=>['Ordine acquisto',x.order_date,x.purchase_number,x.status,x.total])];
+   const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+   const csv='\ufeff'+lines.map(line=>line.map(quote).join(';')).join('\r\n');
+   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='orvex-report-'+from+'-'+to+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+ };
+ $('#report-refresh').onclick=load;
+ await load();
+}
 async function refresh(id){
  if(id==='overview'){await renderOverview();return;}
+ if(id==='reports'){await renderReports();return;}
  if(id==='platform'){renderPlatformConsole();return;}
  const def=modules[id];if(!def)return;
  const host=$('#'+id);host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX WORKSPACE</div><h1 class="h1">'+esc(def.title)+'</h1><div class="sub">'+esc(def.desc)+'</div></div><div class="module-grid" id="grid-'+id+'"></div>';
