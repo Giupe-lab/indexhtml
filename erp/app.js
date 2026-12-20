@@ -170,7 +170,7 @@ async function renderConfig(item,host){
  const order=item.order===undefined?'created_at':item.order;
  const rows=await fetchRows(item.table,order);
  const maps=await relationLabels(item);
- host.innerHTML='<div class="orvcard"><div class="orvhead"><div><h2>'+esc(item.title)+'</h2><p>Record del workspace · '+rows.length+' elementi</p></div><div class="orvhead-actions">'+(item.table==='documents'?'<button class="btn primary" data-upload>Carica documento</button>':'')+(item.table==='organization_invitations'?'<button class="btn primary" data-invite>＋ Invita membro</button>':'')+(item.table==='notifications'?'<button class="btn" data-mark-all>Segna tutte come lette</button>':'')+'<button class="btn" data-export>Esporta CSV</button>'+(!item.readOnly?'<button class="btn primary" data-new>＋ Nuovo</button>':'')+'</div></div><div data-grid></div></div>';
+ host.innerHTML='<div class="orvcard"><div class="orvhead"><div><h2>'+esc(item.title)+'</h2><p>Record del workspace · '+rows.length+' elementi</p></div><div class="orvhead-actions">'+(item.table==='documents'?'<button class="btn primary" data-upload>Carica documento</button>':'')+(item.table==='organization_invitations'?'<button class="btn primary" data-invite>＋ Invita membro</button>':'')+(item.table==='notifications'?'<button class="btn" data-mark-all>Segna tutte come lette</button>':'')+( ['customers','suppliers','products','projects','departments'].includes(item.table)?'<button class="btn" data-import>Importa CSV</button>':'')+'<button class="btn" data-export>Esporta CSV</button>'+(!item.readOnly?'<button class="btn primary" data-new>＋ Nuovo</button>':'')+'</div></div><div data-grid></div></div>';
  const grid=$('[data-grid]',host);
  const pageSize=25;let currentPage=0;
  const draw=()=>{
@@ -211,9 +211,97 @@ async function renderConfig(item,host){
   const link=document.createElement('a');link.href=url;link.download=item.table+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
 
+ $('[data-import]',host)?.addEventListener('click',()=>importCsv(item,rows));
  $('[data-upload]',host)?.addEventListener('click',()=>uploadDocument());
  $('[data-invite]',host)?.addEventListener('click',()=>inviteMember());
  $('[data-mark-all]',host)?.addEventListener('click',async()=>{const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('organization_id',org.id).eq('user_id',user.id).is('read_at',null);if(error)toast(error.message);else{toast('Notifiche aggiornate.');refresh(page);}});
+}
+function parseCsvText(text){
+ const first=(text.split(/\r?\n/,1)[0]||'');
+ const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+ const out=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
+  else if(ch==='"')quoted=true;
+  else if(ch===delimiter){row.push(cell);cell='';}
+  else if(ch==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))out.push(row);row=[];cell='';}
+  else cell+=ch;
+ }
+ if(quoted)throw new Error('CSV non valido: virgolette non chiuse.');
+ row.push(cell.replace(/\r$/,''));if(row.some(v=>v.trim()!==''))out.push(row);
+ if(!out.length)throw new Error('Il file CSV è vuoto.');
+ const headers=out.shift().map(x=>x.replace(/^\uFEFF/,'').trim());
+ if(headers.some(x=>!x))throw new Error('Il CSV contiene intestazioni vuote.');
+ if(new Set(headers.map(x=>x.toLowerCase())).size!==headers.length)throw new Error('Il CSV contiene intestazioni duplicate.');
+ return {headers,records:out.map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]??'').trim()])))};
+}
+async function importCsv(item,existingRows){
+ const allowed=['customers','suppliers','products','projects','departments'];
+ if(!allowed.includes(item.table)){toast('Importazione non disponibile per questa tabella.');return;}
+ const picker=document.createElement('input');picker.type='file';picker.accept='.csv,text/csv';picker.hidden=true;document.body.appendChild(picker);
+ picker.onchange=async()=>{
+  try{
+   const file=picker.files?.[0];if(!file)return;
+   if(file.size>5*1024*1024)throw new Error('Il file supera il limite di 5 MB.');
+   const parsed=parseCsvText(await file.text());
+   const fields=item.fields.filter(f=>!['id','organization_id','created_at','updated_at'].includes(f.name));
+   const normalized=x=>String(x).trim().toLowerCase().replace(/[\s_\-./()€]+/g,'');
+   const fieldByHeader=new Map();
+   for(const f of fields){fieldByHeader.set(normalized(f.name),f);fieldByHeader.set(normalized(f.label),f);}
+   for(const c of item.cols){const key=Array.isArray(c)?c[0]:c.key;const label=Array.isArray(c)?c[1]:c.label;const f=fields.find(x=>x.name===key);if(f)fieldByHeader.set(normalized(label),f);}
+   const mapped=parsed.headers.map(h=>fieldByHeader.get(normalized(h))||null);
+   if(!mapped.some(Boolean))throw new Error('Nessuna colonna riconosciuta. Usa le intestazioni del modello CSV.');
+   const recognized=new Set(mapped.filter(Boolean).map(f=>f.name));
+   const missing=fields.filter(f=>f.required&&!recognized.has(f.name));
+   if(missing.length)throw new Error('Colonne obbligatorie mancanti: '+missing.map(f=>f.label).join(', ')+'.');
+   const prepared=[],issues=[];
+   parsed.records.forEach((record,index)=>{
+    const value={},errors=[];
+    fields.forEach(f=>{
+     const h=parsed.headers.find((header,i)=>mapped[i]?.name===f.name);
+     if(!h)return;
+     let v=record[h];
+     if(v===''){if(f.required)errors.push(f.label+' obbligatorio');else value[f.name]=null;return;}
+     if(f.type==='relation'){errors.push(f.label+': importa prima i record collegati e selezionali manualmente');return;}
+     if(f.type==='number'){v=Number(v.replace(',','.'));if(!Number.isFinite(v))errors.push(f.label+': numero non valido');else value[f.name]=v;}
+     else if(f.type==='boolean'){const flag=v.toLowerCase();if(['true','1','si','sì','yes'].includes(flag))value[f.name]=true;else if(['false','0','no'].includes(flag))value[f.name]=false;else errors.push(f.label+': usa sì/no o true/false');}
+     else if(f.type==='select'){if(!f.options.includes(v))errors.push(f.label+': valore non ammesso ('+v+')');else value[f.name]=v;}
+     else if(f.type==='email'){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errors.push(f.label+': email non valida');else value[f.name]=v;}
+     else if(f.type==='date'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(Date.parse(v+'T00:00:00')))errors.push(f.label+': usa AAAA-MM-GG');else value[f.name]=v;}
+     else value[f.name]=v;
+    });
+    if(errors.length)issues.push({line:index+2,errors});
+    else prepared.push({line:index+2,value});
+   });
+   const duplicateKey=item.table==='customers'?'email':item.table==='products'?'sku':item.table==='suppliers'?'tax_id':null;
+   const existingKeys=new Set(duplicateKey?existingRows.map(r=>String(r[duplicateKey]||'').trim().toLowerCase()).filter(Boolean):[]);
+   const seen=new Set(),ready=[],duplicates=[];
+   for(const record of prepared){
+    const key=duplicateKey?String(record.value[duplicateKey]||'').trim().toLowerCase():'';
+    if(key&&(existingKeys.has(key)||seen.has(key))){duplicates.push(record.line);continue;}
+    if(key)seen.add(key);ready.push(record);
+   }
+   const back=document.createElement('div');back.className='modal-back';
+   const sample=ready.slice(0,8).map(x=>'<tr><td>'+x.line+'</td>'+fields.filter(f=>recognized.has(f.name)).slice(0,4).map(f=>'<td>'+esc(x.value[f.name]??'—')+'</td>').join('')+'</tr>').join('');
+   back.innerHTML='<div class="modal"><h2>Anteprima importazione · '+esc(item.title)+'</h2><p class="hint">File: '+esc(file.name)+' · '+parsed.records.length+' righe lette. Nessun dato è stato ancora modificato.</p><div class="orvwrap"><table class="orvtable"><tbody><tr><th>Pronte</th><td>'+ready.length+'</td><th>Duplicati saltati</th><td>'+duplicates.length+'</td><th>Errori</th><td>'+issues.length+'</td></tr></tbody></table></div><p class="hint">Anteprima delle prime righe valide (massimo 8).</p><div class="orvwrap"><table class="orvtable"><thead><tr><th>Riga</th>'+fields.filter(f=>recognized.has(f.name)).slice(0,4).map(f=>'<th>'+esc(f.label)+'</th>').join('')+'</tr></thead><tbody>'+sample+'</tbody></table></div>'+(issues.length?'<details style="margin-top:12px"><summary>Dettaglio errori ('+issues.length+')</summary><div class="hint">'+issues.slice(0,20).map(x=>'Riga '+x.line+': '+esc(x.errors.join('; '))).join('<br>')+'</div></details>':'')+(duplicates.length?'<p class="hint">'+duplicates.length+' righe duplicate identificate tramite '+esc(duplicateKey||'controllo')+' e non verranno importate.</p>':'')+'<div class="modal-foot"><button type="button" class="btn" data-cancel>Annulla</button><button type="button" class="btn primary" data-confirm '+(!ready.length?'disabled':'')+'>Importa '+ready.length+' record</button></div><div class="error" data-import-error></div></div>';
+   document.body.appendChild(back);
+   $('[data-cancel]',back).onclick=()=>back.remove();
+   $('[data-confirm]',back).onclick=async()=>{
+    const btn=$('[data-confirm]',back);btn.disabled=true;btn.textContent='Importazione…';
+    try{
+     let inserted=0;
+     for(let i=0;i<ready.length;i+=100){
+      const batch=ready.slice(i,i+100).map(x=>({...x.value,organization_id:org.id,...(['customers','suppliers','products','projects'].includes(item.table)?{}:{}),...(item.table==='projects'?{created_by:user.id}:{})}));
+      const {error}=await db.from(item.table).insert(batch);if(error)throw error;inserted+=batch.length;
+     }
+     back.remove();toast('Importati '+inserted+' record. Duplicati: '+duplicates.length+'. Righe con errori: '+issues.length+'.');await refresh(page);
+    }catch(error){$('[data-import-error]',back).textContent='Importazione interrotta: '+error.message+' I batch già confermati potrebbero essere stati salvati; controlla la lista prima di riprovare.';btn.disabled=false;btn.textContent='Riprova importazione';}
+   };
+  }catch(error){toast(error.message||'Errore lettura CSV.');}
+  finally{picker.remove();}
+ };
+ picker.click();
 }
 async function openEditor(item,row,onDone){
  const back=document.createElement('div');back.className='modal-back';
