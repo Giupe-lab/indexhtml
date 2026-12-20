@@ -247,12 +247,85 @@ begin
 end;
 $$;
 
+create or replace function public.link_employee_account(
+  p_employee_id uuid,
+  p_email text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $
+declare
+  v_employee public.employees%rowtype;
+  v_target_user uuid;
+  v_actor uuid := auth.uid();
+begin
+  if v_actor is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if nullif(btrim(p_email),'') is null then
+    raise exception 'A member email is required' using errcode = '22023';
+  end if;
+
+  select e.* into v_employee
+  from public.employees e
+  where e.id = p_employee_id
+  for update;
+
+  if not found then
+    raise exception 'Employee profile not found' using errcode = 'P0002';
+  end if;
+  if not private.has_org_role(v_employee.organization_id, array['owner','admin','hr']::text[]) then
+    raise exception 'Only owner, admin or HR can link an employee account' using errcode = '42501';
+  end if;
+
+  select m.user_id into v_target_user
+  from public.organization_members m
+  where m.organization_id = v_employee.organization_id
+    and lower(m.email) = lower(btrim(p_email));
+
+  if v_target_user is null then
+    raise exception 'No workspace member has this email. Invite the person first, then link the employee profile.' using errcode = 'P0002';
+  end if;
+  if v_employee.auth_user_id is not null and v_employee.auth_user_id <> v_target_user then
+    raise exception 'This employee profile is already linked to another account. Ask an administrator to review it.' using errcode = '23505';
+  end if;
+  if exists (
+    select 1 from public.employees e
+    where e.organization_id = v_employee.organization_id
+      and e.auth_user_id = v_target_user
+      and e.id <> v_employee.id
+  ) then
+    raise exception 'This account is already linked to another employee profile in this workspace.' using errcode = '23505';
+  end if;
+
+  update public.employees
+  set auth_user_id = v_target_user, updated_at = now()
+  where id = p_employee_id;
+
+  insert into public.audit_logs (
+    organization_id, actor_user_id, action, entity_type, entity_id, before_data, after_data
+  )
+  values (
+    v_employee.organization_id, v_actor, 'link_account',
+    'employee', p_employee_id,
+    jsonb_build_object('auth_user_id',v_employee.auth_user_id),
+    jsonb_build_object('auth_user_id',v_target_user,'member_email',lower(btrim(p_email)))
+  );
+
+  return v_target_user;
+end;
+$;
+
 revoke all on function public.submit_employee_leave_request(text,date,date,text) from public, anon;
 revoke all on function public.review_employee_leave_request(uuid,text,text) from public, anon;
 revoke all on function public.cancel_employee_leave_request(uuid) from public, anon;
+revoke all on function public.link_employee_account(uuid,text) from public, anon;
 grant execute on function public.submit_employee_leave_request(text,date,date,text) to authenticated;
 grant execute on function public.review_employee_leave_request(uuid,text,text) to authenticated;
 grant execute on function public.cancel_employee_leave_request(uuid) to authenticated;
+grant execute on function public.link_employee_account(uuid,text) to authenticated;
 
 comment on table public.employee_leave_requests is
   'Tenant-scoped employee leave requests. Submission, review and cancellation are restricted to authenticated RPC workflows.';
