@@ -87,6 +87,8 @@ if (!app.includes('href="./demo.html"')) fail('sign-in page does not link to the
 else pass('Public interactive demo is linked and clearly labels simulated data');
 if (!landing.includes('og:title') || !landing.includes('href="./demo.html"') || landing.includes('href="./"') || /<input|<form|<textarea/i.test(landing)) fail('public landing page is not a read-only product presentation');
 else pass('Public product landing page is read-only and links only to the public demo');
+if (!landing.includes('richieste ferie/permessi') || !landing.includes('Ferie e permessi') || !publicRoot.includes('richieste ferie/permessi')) fail('public product page does not describe the implemented HR leave workflow');
+else pass('Public product page accurately presents the HR leave request workflow');
 if (!publicRoot.includes('ORVEX ERP') || !publicRoot.includes('href="./demo.html"') || publicRoot.includes('app.js?v=')) fail('public root is not the product landing page or exposes the operational app');
 else pass('Public /erp/ route serves the product landing page, not the operational application');
 if (!html.includes('app.js?v=20261220-hr-leave-01')) fail('separate authenticated app route is missing its JS bundle');
