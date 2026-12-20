@@ -96,7 +96,7 @@ const importMarkers = [
   'function parseCsvText',
   'async function importCsv',
   'I batch già confermati potrebbero essere stati salvati',
-  "if(v===''){if(f.required)errors.push(f.label+' obbligatorio');return;}"
+  "if(v===''){if(f.required)errors.push(f.label+' obbligatorio');return;}",
   "const allowed=['customers','suppliers','products','projects','departments']",
   'Importa CSV',
   'Nessun dato è stato ancora modificato',
