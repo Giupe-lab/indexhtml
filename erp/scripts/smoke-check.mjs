@@ -131,8 +131,12 @@ else if (auditMarkers.every((marker) => securityAudit.includes(marker))) pass('C
 
 
 const leaveMigration = readFileSync('erp/database/migrations/20261220190000_employee_leave_requests.sql', 'utf8');
+const leaveIndexMigration = readFileSync('erp/database/migrations/20261220194146_employee_leave_org_employee_fk_index.sql', 'utf8');
 const migrationIndex = readFileSync('erp/database/migrations/README.md', 'utf8');
 if (!migrationIndex.includes('38. `20261220190000_employee_leave_requests.sql`')) fail('database migration README does not list the HR leave migration');
+if (!migrationIndex.includes('39. `20261220194146_employee_leave_org_employee_fk_index.sql`')) fail('database migration README does not list the HR foreign-key index migration');
+if (!leaveIndexMigration.includes('employee_leave_org_employee_fk_idx') || !leaveIndexMigration.includes('(organization_id, employee_id)')) fail('HR tenant-scoped employee foreign-key index migration is missing or incorrect');
+else pass('HR tenant-scoped employee foreign-key index migration is present');
 
 const leaveMarkers = [
   'employee_leave_requests',
