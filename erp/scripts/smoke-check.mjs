@@ -94,6 +94,18 @@ else pass('Authenticated application is isolated at app.html');
 
 
 
+
+const accessibilityMarkers = [
+  'role="navigation" aria-label="Navigazione principale"',
+  'aria-label="Cerca nel modulo corrente"',
+  'aria-label="Apri notifiche"',
+  'role="status" aria-live="polite" aria-atomic="true"'
+];
+for (const marker of accessibilityMarkers) {
+  if (!html.includes(marker)) fail(`missing accessible application control: ${marker}`);
+}
+if (accessibilityMarkers.every((marker) => html.includes(marker))) pass('Application navigation, search, notifications and status feedback have accessible labels');
+
 const auditMarkers = [
   '20 December 2026',
   'ACTIVE_HEALTHY',
