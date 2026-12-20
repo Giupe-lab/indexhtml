@@ -33,7 +33,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 | Inventory | Product catalog, multiple warehouses, warehouse balances, stock ledger, receipts, issues and adjustments |
 | Projects | Projects and task records |
 | Finance | Operational income/expense register, invoice drafts/issue, payment tracking and reconciliation entries |
-| HR | Departments and employee records, with HR-only data visibility |
+| HR | Departments and employee records, secure employee-account linking, leave/permission requests, role-restricted decisions, audit events and notifications |
 | Documents | Private Supabase Storage bucket, upload, metadata and time-limited signed download |
 | Approvals | Approval requests, manager decisions and requester notifications |
 | Administration | Company profile, multi-workspace switching, member role management, expiring email-bound invitation links, notifications and audit history |
@@ -47,16 +47,17 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 - Fulfilled sales orders can generate operational invoice drafts; finance users can issue them and record partial/full payments. Payment records update the invoice balance and create posted income movements.
 - Stock balances cannot be edited directly by the browser; stock changes go through a validated database function and are recorded in the stock ledger.
 - Invitation links expire after seven days and can only be accepted by an account using the invited email address.
+- Employee leave requests are submitted through an account-linked employee profile, prevent overlapping pending/approved date ranges, and can only be reviewed by owner/admin/manager/HR; state transitions are audited and notify the requester.
 - Owners/admins can switch workspaces and manage membership roles; the database prevents admins from promoting another admin and prevents removal of the final owner.
 
 ## Security and data architecture
 
-- Row Level Security is enabled on all 30 public application tables.
+- Row Level Security is enabled on all 31 public application tables.
 - The anonymous `anon` role has no direct privileges on public tables, sequences or existing public-schema functions. Existing and future public-schema functions also have no inherited `PUBLIC` EXECUTE grant; existing authenticated grants are retained, and default privileges prevent new public tables/sequences from being granted to `anon` by the migration owner.
 - Tenant relationships use organization-scoped foreign keys where applicable.
 - Sensitive HR, Finance, invitation and audit data have role-specific read/write policies.
 - Storage uses a private bucket with organization-folder authorization; its object policies require authenticated membership in the organization folder.
-- A catalogue audit confirmed that all 30 public tables have RLS enabled and at least one policy; 117 policies were reviewed, all scoped to `authenticated`, with no broad `USING (true)` / `WITH CHECK (true)` policy.
+- A catalogue audit confirmed that all 31 public tables have RLS enabled and at least one policy; 118 policies were reviewed, all scoped to `authenticated`, with no broad `USING (true)` / `WITH CHECK (true)` policy.
 - Approval-request visibility requires current organization membership even when the requester is reading their own request, preventing access from lingering after membership removal. Direct `anon` table/sequence grants are revoked; default grants for new public tables, sequences and functions created by the `postgres` migration owner are closed to `anon` and `PUBLIC`. Supabase-managed `supabase_admin` default ACLs could not be changed with the available database role and remain an explicit operational review item for objects created by that role.
 - Privileged workflows are isolated in the non-exposed `private` schema; public RPC endpoints are SECURITY INVOKER wrappers.
 - Audit events are written by database triggers and are not directly editable from the client.
