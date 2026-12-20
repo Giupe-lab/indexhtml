@@ -52,6 +52,19 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [ ] Create a second workspace and switch between workspaces.
 - [ ] Verify that a user with no membership cannot read workspace data.
 
+## 2A. Data import, pagination and reporting
+
+- [ ] Verify module lists show 25 records per page and previous/next navigation preserves the active search.
+- [ ] Verify lists with more than 1,000 records load completely across Supabase range pages.
+- [ ] Export a CSV and confirm all records are included, not only the visible page.
+- [ ] Download each supported CSV template and import valid customer, supplier, product, project and department rows.
+- [ ] Verify quoted commas/semicolons, escaped quotes, UTF-8 text and multiline CSV cells.
+- [ ] Verify missing required columns, invalid email, impossible dates, invalid enum values and malformed CSV are rejected before writes.
+- [ ] Verify duplicate customer email, product SKU and supplier tax ID rows are skipped.
+- [ ] Verify CSV imports cannot write outside the active organization and cannot set IDs or organization IDs from the uploaded file.
+- [ ] Verify report date filters, sales totals, posted income/expense category totals, purchase totals and low-stock threshold results against known fixtures.
+- [ ] Verify finance report sections respect role permissions and clearly report unavailable data.
+
 ## 2. CRM, quotes and sales orders
 
 - [ ] Create a customer and an opportunity.
