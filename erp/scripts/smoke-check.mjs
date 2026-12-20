@@ -99,7 +99,7 @@ const auditMarkers = [
   'ACTIVE_HEALTHY',
   '30 public application tables',
   '117 policies',
-  'Leaked Password Protection Disabled',
+  'leaked password protection disabled',
   'btree_gist',
   'not a certification or independent penetration test',
   '$21'
