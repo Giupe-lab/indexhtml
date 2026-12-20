@@ -292,7 +292,7 @@ async function importCsv(item,existingRows){
     try{
      let inserted=0;
      for(let i=0;i<ready.length;i+=100){
-      const batch=ready.slice(i,i+100).map(x=>({...x.value,organization_id:org.id,...(['customers','suppliers','products','projects'].includes(item.table)?{}:{}),...(item.table==='projects'?{created_by:user.id}:{})}));
+      const batch=ready.slice(i,i+100).map(x=>({...x.value,organization_id:org.id,...(item.table==='projects'?{created_by:user.id}:{})}));
       const {error}=await db.from(item.table).insert(batch);if(error)throw error;inserted+=batch.length;
      }
      back.remove();toast('Importati '+inserted+' record. Duplicati: '+duplicates.length+'. Righe con errori: '+issues.length+'.');await refresh(page);
