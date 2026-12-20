@@ -44,5 +44,6 @@ Never run this sequence against an existing application database. The dedicated 
 36. `20261130125719_remove_duplicate_stock_payment_triggers.sql`
 37. `20261130131113_gdpr_revoke_authenticated_truncate.sql`
 38. `20261128_tenant_hardening.sql`
+39. `20261220190000_employee_leave_requests.sql`
 
 Never put a Supabase secret/service-role key in browser code.
