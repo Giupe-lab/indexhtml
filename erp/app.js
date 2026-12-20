@@ -143,7 +143,7 @@ async function fetchRows(table,order='created_at'){
  if(order)q=q.order(order,{ascending:false,nullsFirst:false});
  const {data,error}=await q.limit(500);if(error)throw error;return data||[];
 }
-async function safeRows(table,order='created_at'){try{return await fetchRows(table,order);}catch(e){return {error:e.message,rows:[]};}}
+async function safeRows(table,order='created_at'){try{return {rows:await fetchRows(table,order),error:null};}catch(e){return {error:e.message,rows:[]};}}
 function fmtCell(key,value){
  if(value===null||value===undefined||value==='')return '—';
  if(['amount','amount_paid','unit_price','cost_price','budget','total','subtotal','tax_total','unit_cost'].includes(key))return money(value);
