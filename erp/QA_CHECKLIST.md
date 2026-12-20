@@ -81,6 +81,7 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [ ] Verify HR/manager can view and decide requests in the same workspace.
 - [ ] Verify a user from a second workspace cannot read or review the request.
 - [ ] Verify rejected, approved and cancelled requests cannot be decided or cancelled again.
+- [ ] Verify overlapping pending/approved date ranges are rejected, including concurrent submissions.
 - [ ] Verify audit entries and notifications are generated for each transition.
 
 ## 2. CRM, quotes and sales orders
