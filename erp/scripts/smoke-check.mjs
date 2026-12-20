@@ -127,6 +127,32 @@ for (const marker of auditMarkers) {
 if (!readme.includes('SECURITY_AUDIT_2026-12-20.md')) fail('README does not link the current security/release audit');
 else if (auditMarkers.every((marker) => securityAudit.includes(marker))) pass('Current security audit is linked and records live findings, limitations and unchanged price');
 
+
+const leaveMigration = readFileSync('erp/database/migrations/20261220190000_employee_leave_requests.sql', 'utf8');
+const leaveMarkers = [
+  'employee_leave_requests',
+  'submit_employee_leave_request',
+  'review_employee_leave_request',
+  'cancel_employee_leave_request',
+  'employee_leave_select',
+  'private.has_org_role'
+];
+for (const marker of leaveMarkers) {
+  if (!leaveMigration.includes(marker)) fail(`leave workflow migration is missing: ${marker}`);
+}
+const leaveUiMarkers = [
+  'async function renderLeaveRequests',
+  'function openLeaveRequestForm',
+  'submit_employee_leave_request',
+  'review_employee_leave_request',
+  'cancel_employee_leave_request',
+  "if(['workflow','hr'].includes(id))await renderLeaveRequests(grid);"
+];
+for (const marker of leaveUiMarkers) {
+  if (!app.includes(marker)) fail(`employee leave UI is missing: ${marker}`);
+}
+if (leaveMarkers.every((marker) => leaveMigration.includes(marker)) && leaveUiMarkers.every((marker) => app.includes(marker))) pass('Employee leave requests include tenant RLS, secure submit/review/cancel RPCs and HR/workflow UI');
+
 const importMarkers = [
   'function downloadCsvTemplate',
   'function parseCsvText',
