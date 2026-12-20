@@ -11,6 +11,7 @@ ORVEX is an independent ERP product. It is built as a multi-tenant web applicati
 - Product landing page: https://giupe-lab.github.io/indexhtml/erp/ (public presentation page with feature overview and demo links).
 - Application URL: https://giupe-lab.github.io/indexhtml/erp/app.html
 - Public interactive demo: https://giupe-lab.github.io/indexhtml/erp/demo.html (read-only presentation with simulated, fictional data; not connected to production records).
+- Product capability and scope overview: `PRODUCT_OVERVIEW.md`.
 - Buyer installation guide: `BUYER_INSTALLATION_GUIDE.md`.
 - End-user guide: `USER_GUIDE.md`.
 - HR leave workflow: `database/migrations/20261220190000_employee_leave_requests.sql`.
@@ -96,6 +97,10 @@ Workflow: `.github/workflows/orvex-erp-check.yml`. Static checks are not a subst
 - `database/migrations/`: versioned SQL migrations in the same order recorded by the live Supabase project.
 - `database/migrations/README.md`: migration and deployment notes.
 - `QA_CHECKLIST.md`: required end-to-end acceptance and release tests.
+
+## Customer-first product scope
+
+The public landing page and `PRODUCT_OVERVIEW.md` distinguish implemented workflows, buyer-side configuration, optional custom integrations and features not included in the standard build. No payment gateway (including Stripe) is required for the standard ERP workflows. External integrations must be scoped and tested only when a customer requirement justifies them.
 
 ## Remaining work before commercial launch
 
