@@ -90,6 +90,17 @@ begin
     raise exception 'No active employee profile is linked to this account. Ask an HR administrator to link your profile.' using errcode = 'P0001';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(v_employee.id::text, 0));
+  if exists (
+    select 1 from public.employee_leave_requests r
+    where r.employee_id = v_employee.id
+      and r.status in ('pending','approved')
+      and r.start_date <= p_end_date
+      and r.end_date >= p_start_date
+  ) then
+    raise exception 'This request overlaps an existing pending or approved leave request.' using errcode = '23P01';
+  end if;
+
   insert into public.employee_leave_requests (
     organization_id, employee_id, employee_name, leave_type,
     start_date, end_date, reason, requested_by
