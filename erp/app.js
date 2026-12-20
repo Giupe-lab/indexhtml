@@ -276,7 +276,7 @@ async function importCsv(item,existingRows){
      else if(f.type==='boolean'){const flag=v.toLowerCase();if(['true','1','si','sì','yes'].includes(flag))value[f.name]=true;else if(['false','0','no'].includes(flag))value[f.name]=false;else errors.push(f.label+': usa sì/no o true/false');}
      else if(f.type==='select'){if(!f.options.includes(v))errors.push(f.label+': valore non ammesso ('+v+')');else value[f.name]=v;}
      else if(f.type==='email'){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))errors.push(f.label+': email non valida');else value[f.name]=v;}
-     else if(f.type==='date'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(Date.parse(v+'T00:00:00')))errors.push(f.label+': usa AAAA-MM-GG');else value[f.name]=v;}
+     else if(f.type==='date'){const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);const date=match?new Date(Number(match[1]),Number(match[2])-1,Number(match[3])):null;if(!match||date.getFullYear()!==Number(match[1])||date.getMonth()!==Number(match[2])-1||date.getDate()!==Number(match[3]))errors.push(f.label+': usa una data valida in formato AAAA-MM-GG');else value[f.name]=v;}
      else value[f.name]=v;
     });
     if(errors.length)issues.push({line:index+2,errors});
@@ -304,7 +304,7 @@ async function importCsv(item,existingRows){
       const {error}=await db.from(item.table).insert(batch);if(error)throw error;inserted+=batch.length;
      }
      back.remove();toast('Importati '+inserted+' record. Duplicati: '+duplicates.length+'. Righe con errori: '+issues.length+'.');await refresh(page);
-    }catch(error){$('[data-import-error]',back).textContent='Importazione interrotta: '+error.message+' I batch già confermati potrebbero essere stati salvati; controlla la lista prima di riprovare.';btn.disabled=false;btn.textContent='Riprova importazione';}
+    }catch(error){$('[data-import-error]',back).textContent='Importazione interrotta: '+error.message+' I batch già confermati potrebbero essere stati salvati. Non ripetere automaticamente il caricamento: chiudi questa finestra, aggiorna la lista e verifica i record prima di un nuovo tentativo.';btn.disabled=true;btn.textContent='Importazione interrotta · verifica i dati';}
    };
   }catch(error){toast(error.message||'Errore lettura CSV.');}
   finally{picker.remove();}
