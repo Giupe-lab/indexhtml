@@ -5,7 +5,7 @@
 create table if not exists public.employee_leave_requests (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
-  employee_id uuid not null references public.employees(id) on delete restrict,
+  employee_id uuid not null,
   employee_name text not null,
   leave_type text not null check (leave_type in ('annual','sick','parental','unpaid','other')),
   start_date date not null,
@@ -18,6 +18,7 @@ create table if not exists public.employee_leave_requests (
   decided_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint employee_leave_employee_same_org_fk foreign key (organization_id, employee_id) references public.employees(organization_id, id) on delete restrict,
   constraint employee_leave_dates_valid check (end_date >= start_date),
   constraint employee_leave_reason_length check (reason is null or char_length(reason) <= 1000),
   constraint employee_leave_decision_note_length check (decision_note is null or char_length(decision_note) <= 500)
