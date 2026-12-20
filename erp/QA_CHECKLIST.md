@@ -68,6 +68,22 @@ The database catalogue review is not a substitute for live cross-tenant read/wri
 - [ ] Verify report date filters, sales totals, posted income/expense category totals, purchase totals and low-stock threshold results against known fixtures.
 - [ ] Verify finance report sections respect role permissions and clearly report unavailable data.
 
+## 2B. HR leave requests
+
+- [x] Add tenant-scoped employee leave request storage with RLS and authenticated read policies.
+- [x] Add server-side submission RPC that derives the employee and organization from the signed-in account; clients cannot choose employee IDs or approval status.
+- [x] Add reviewer RPC restricted to owner/admin/manager/HR roles, with audit history and requester notification.
+- [x] Add requester cancellation RPC for pending requests only.
+- [x] Add HR and workflow UI for request submission, review and cancellation.
+- [x] Add an HR-only account-link action that resolves an existing workspace member by exact email through a role-checked RPC and records the link in the audit log.
+- [ ] Link at least one active employee profile to each test account using the HR **Collega account** action.
+- [ ] Verify an employee can submit and view only their own request.
+- [ ] Verify HR/manager can view and decide requests in the same workspace.
+- [ ] Verify a user from a second workspace cannot read or review the request.
+- [ ] Verify rejected, approved and cancelled requests cannot be decided or cancelled again.
+- [ ] Verify overlapping pending/approved date ranges are rejected, including concurrent submissions.
+- [ ] Verify audit entries and notifications are generated for each transition.
+
 ## 2. CRM, quotes and sales orders
 
 - [ ] Create a customer and an opportunity.

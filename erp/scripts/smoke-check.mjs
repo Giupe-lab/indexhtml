@@ -58,7 +58,7 @@ if (/service_role|sb_secret_[a-z0-9]+|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY---
 else pass('No obvious service-role/private-key markers in browser JS');
 if (anonHardening.includes('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon')) pass('Anonymous direct table privileges are revoked');
 
-if (!html.includes('app.js?v=20261220-reports-05')) fail('app.js cache-busting version is missing or stale');
+if (!html.includes('app.js?v=20261220-hr-leave-01')) fail('app.js cache-busting version is missing or stale');
 else pass('Frontend cache-busting version found');
 if (!inventoryCostFix.includes('SELECT COALESCE(p.cost_price, 0)') || !inventoryCostFix.includes('v_unit_cost')) fail('sales fulfilment does not value stock issues at product cost');
 else pass('Sales fulfilment stock issues use product cost price');
@@ -89,7 +89,7 @@ if (!landing.includes('og:title') || !landing.includes('href="./demo.html"') || 
 else pass('Public product landing page is read-only and links only to the public demo');
 if (!publicRoot.includes('ORVEX ERP') || !publicRoot.includes('href="./demo.html"') || publicRoot.includes('app.js?v=')) fail('public root is not the product landing page or exposes the operational app');
 else pass('Public /erp/ route serves the product landing page, not the operational application');
-if (!html.includes('app.js?v=20261220-reports-05')) fail('separate authenticated app route is missing its JS bundle');
+if (!html.includes('app.js?v=20261220-hr-leave-01')) fail('separate authenticated app route is missing its JS bundle');
 else pass('Authenticated application is isolated at app.html');
 
 
@@ -126,6 +126,39 @@ for (const marker of auditMarkers) {
 }
 if (!readme.includes('SECURITY_AUDIT_2026-12-20.md')) fail('README does not link the current security/release audit');
 else if (auditMarkers.every((marker) => securityAudit.includes(marker))) pass('Current security audit is linked and records live findings, limitations and unchanged price');
+
+
+const leaveMigration = readFileSync('erp/database/migrations/20261220190000_employee_leave_requests.sql', 'utf8');
+const migrationIndex = readFileSync('erp/database/migrations/README.md', 'utf8');
+if (!migrationIndex.includes('38. `20261220190000_employee_leave_requests.sql`')) fail('database migration README does not list the HR leave migration');
+
+const leaveMarkers = [
+  'employee_leave_requests',
+  'submit_employee_leave_request',
+  'review_employee_leave_request',
+  'cancel_employee_leave_request',
+  'link_employee_account',
+  'employee_leave_select',
+  'private.has_org_role',
+  'pg_advisory_xact_lock'
+];
+for (const marker of leaveMarkers) {
+  if (!leaveMigration.includes(marker)) fail(`leave workflow migration is missing: ${marker}`);
+}
+const leaveUiMarkers = [
+  'async function renderLeaveRequests',
+  'function openLeaveRequestForm',
+  'submit_employee_leave_request',
+  'review_employee_leave_request',
+  'cancel_employee_leave_request',
+  'link_employee_account',
+  'data-link-employee',
+  "if(['workflow','hr'].includes(id))await renderLeaveRequests(grid);"
+];
+for (const marker of leaveUiMarkers) {
+  if (!app.includes(marker)) fail(`employee leave UI is missing: ${marker}`);
+}
+if (leaveMarkers.every((marker) => leaveMigration.includes(marker)) && leaveUiMarkers.every((marker) => app.includes(marker))) pass('Employee leave requests include tenant RLS, secure submit/review/cancel RPCs and HR/workflow UI');
 
 const importMarkers = [
   'function downloadCsvTemplate',

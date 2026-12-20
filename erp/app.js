@@ -179,11 +179,20 @@ async function renderConfig(item,host){
   currentPage=Math.min(currentPage,pageCount-1);
   const list=filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize);
   if(!list.length){grid.innerHTML='<div class="orvempty">'+(filter?'Nessun risultato per questa ricerca.':'Nessun record presente. Aggiungi il primo elemento per iniziare.')+'</div>';return;}
-  grid.innerHTML='<div class="orvwrap"><table class="orvtable"><thead><tr>'+item.cols.map(c=>'<th>'+esc(Array.isArray(c)?c[1]:c.label)+'</th>').join('')+(item.readOnly&&!item.download&&!item.issue&&!item.pay&&!(item.members&&['owner','admin'].includes(role))?'':'<th>Azioni</th>')+'</tr></thead><tbody>'+list.map(r=>'<tr>'+item.cols.map(c=>{const key=Array.isArray(c)?c[0]:c.key;let value=r[key];if(!Array.isArray(c)&&c.relation)value=maps[c.relation.table]?.[value]||value;const cell=fmtCell(key,value);return '<td>'+(key==='status'?'<span class="status '+(['active','posted','approved','done','fulfilled','received'].includes(String(value))?'good':['pending','draft','planned','ordered'].includes(String(value))?'warn':['rejected','cancelled','void','blocked','overdue'].includes(String(value))?'bad':'')+'">'+esc(cell)+'</span>':esc(cell))+'</td>';}).join('')+((item.readOnly&&!item.download&&!item.issue&&!item.pay&&!(item.members&&['owner','admin'].includes(role)))?'':'<td>'+(item.download?'<button data-download="'+esc(r[item.key])+'">Scarica</button>':'')+(item.members&&['owner','admin'].includes(role)?'<button data-role="'+esc(r[item.key])+'">Cambia ruolo</button><button data-remove-member="'+esc(r[item.key])+'">Rimuovi</button>':'')+(item.convert&&['owner','admin','manager','sales'].includes(role)&&r.status==='accepted'?'<button data-convert="'+esc(r[item.key])+'">Crea ordine</button>':'')+(item.confirm&&['owner','admin','manager','sales'].includes(role)&&r.status==='draft'?'<button data-confirm="'+esc(r[item.key])+'">Conferma</button>':'')+(item.cancel&&['owner','admin','manager','sales'].includes(role)&&['draft','confirmed'].includes(r.status)?'<button data-cancel-order="'+esc(r[item.key])+'">Annulla ordine</button>':'')+(item.fulfill&&['owner','admin','manager','sales'].includes(role)&&['confirmed','processing'].includes(r.status)?'<button data-fulfill="'+esc(r[item.key])+'">Evadi</button>':'')+(item.invoice&&['owner','admin','finance','sales'].includes(role)&&r.status==='fulfilled'?'<button data-invoice="'+esc(r[item.key])+'">Crea fattura</button>':'')+(item.issue&&['owner','admin','finance'].includes(role)&&r.status==='draft'?'<button data-issue="'+esc(r[item.key])+'">Emetti</button>':'')+(item.pay&&['owner','admin','finance'].includes(role)&&['issued','partially_paid','overdue'].includes(r.status)?'<button data-pay="'+esc(r[item.key])+'">Registra incasso</button>':'')+(item.submit&&['owner','admin','manager','finance'].includes(role)&&r.status==='draft'?'<button data-submit-po="'+esc(r[item.key])+'">Invia ordine</button>':'')+(item.cancelPurchase&&['owner','admin','manager','finance'].includes(role)&&['draft','ordered'].includes(r.status)?'<button data-cancel-po="'+esc(r[item.key])+'">Annulla ordine</button>':'')+(item.receive&&['owner','admin','manager','finance'].includes(role)&&['ordered','partially_received'].includes(r.status)?'<button data-receive="'+esc(r[item.key])+'">Ricevi merce</button>':'')+(item.approval&&['owner','admin','manager'].includes(role)&&r.status==='pending'?'<button data-approve="'+esc(r[item.key])+'">Approva</button><button data-reject="'+esc(r[item.key])+'">Rifiuta</button>':'')+(item.readOnly?'':(item.noEdit?'':'<button data-edit="'+esc(r[item.key])+'">Modifica</button>')+(item.noDelete?'':'<button class="btn-danger" data-delete="'+esc(r[item.key])+'">Elimina</button>'))+'</td>')+'</tr>').join('')+'</tbody></table></div><div class="orvhead" style="padding-top:12px"><span class="toolbar-note">Visualizzati '+(filtered.length?currentPage*pageSize+1:0)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' di '+filtered.length+' record</span><div class="orvhead-actions"><button class="btn" data-page-prev '+(currentPage===0?'disabled':'')+'>Precedente</button><span class="toolbar-note">Pagina '+(currentPage+1)+' / '+pageCount+'</span><button class="btn" data-page-next '+(currentPage>=pageCount-1?'disabled':'')+'>Successiva</button></div></div>';
+  grid.innerHTML='<div class="orvwrap"><table class="orvtable"><thead><tr>'+item.cols.map(c=>'<th>'+esc(Array.isArray(c)?c[1]:c.label)+'</th>').join('')+(item.readOnly&&!item.download&&!item.issue&&!item.pay&&!(item.members&&['owner','admin'].includes(role))?'':'<th>Azioni</th>')+'</tr></thead><tbody>'+list.map(r=>'<tr>'+item.cols.map(c=>{const key=Array.isArray(c)?c[0]:c.key;let value=r[key];if(!Array.isArray(c)&&c.relation)value=maps[c.relation.table]?.[value]||value;const cell=fmtCell(key,value);return '<td>'+(key==='status'?'<span class="status '+(['active','posted','approved','done','fulfilled','received'].includes(String(value))?'good':['pending','draft','planned','ordered'].includes(String(value))?'warn':['rejected','cancelled','void','blocked','overdue'].includes(String(value))?'bad':'')+'">'+esc(cell)+'</span>':esc(cell))+'</td>';}).join('')+((item.readOnly&&!item.download&&!item.issue&&!item.pay&&!(item.members&&['owner','admin'].includes(role)))?'':'<td>'+(item.download?'<button data-download="'+esc(r[item.key])+'">Scarica</button>':'')+(item.members&&['owner','admin'].includes(role)?'<button data-role="'+esc(r[item.key])+'">Cambia ruolo</button><button data-remove-member="'+esc(r[item.key])+'">Rimuovi</button>':'')+(item.table==='employees'&&['owner','admin','hr'].includes(role)?'<button data-link-employee="'+esc(r[item.key])+'">Collega account</button>':'')+(item.convert&&['owner','admin','manager','sales'].includes(role)&&r.status==='accepted'?'<button data-convert="'+esc(r[item.key])+'">Crea ordine</button>':'')+(item.confirm&&['owner','admin','manager','sales'].includes(role)&&r.status==='draft'?'<button data-confirm="'+esc(r[item.key])+'">Conferma</button>':'')+(item.cancel&&['owner','admin','manager','sales'].includes(role)&&['draft','confirmed'].includes(r.status)?'<button data-cancel-order="'+esc(r[item.key])+'">Annulla ordine</button>':'')+(item.fulfill&&['owner','admin','manager','sales'].includes(role)&&['confirmed','processing'].includes(r.status)?'<button data-fulfill="'+esc(r[item.key])+'">Evadi</button>':'')+(item.invoice&&['owner','admin','finance','sales'].includes(role)&&r.status==='fulfilled'?'<button data-invoice="'+esc(r[item.key])+'">Crea fattura</button>':'')+(item.issue&&['owner','admin','finance'].includes(role)&&r.status==='draft'?'<button data-issue="'+esc(r[item.key])+'">Emetti</button>':'')+(item.pay&&['owner','admin','finance'].includes(role)&&['issued','partially_paid','overdue'].includes(r.status)?'<button data-pay="'+esc(r[item.key])+'">Registra incasso</button>':'')+(item.submit&&['owner','admin','manager','finance'].includes(role)&&r.status==='draft'?'<button data-submit-po="'+esc(r[item.key])+'">Invia ordine</button>':'')+(item.cancelPurchase&&['owner','admin','manager','finance'].includes(role)&&['draft','ordered'].includes(r.status)?'<button data-cancel-po="'+esc(r[item.key])+'">Annulla ordine</button>':'')+(item.receive&&['owner','admin','manager','finance'].includes(role)&&['ordered','partially_received'].includes(r.status)?'<button data-receive="'+esc(r[item.key])+'">Ricevi merce</button>':'')+(item.approval&&['owner','admin','manager'].includes(role)&&r.status==='pending'?'<button data-approve="'+esc(r[item.key])+'">Approva</button><button data-reject="'+esc(r[item.key])+'">Rifiuta</button>':'')+(item.readOnly?'':(item.noEdit?'':'<button data-edit="'+esc(r[item.key])+'">Modifica</button>')+(item.noDelete?'':'<button class="btn-danger" data-delete="'+esc(r[item.key])+'">Elimina</button>'))+'</td>')+'</tr>').join('')+'</tbody></table></div><div class="orvhead" style="padding-top:12px"><span class="toolbar-note">Visualizzati '+(filtered.length?currentPage*pageSize+1:0)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' di '+filtered.length+' record</span><div class="orvhead-actions"><button class="btn" data-page-prev '+(currentPage===0?'disabled':'')+'>Precedente</button><span class="toolbar-note">Pagina '+(currentPage+1)+' / '+pageCount+'</span><button class="btn" data-page-next '+(currentPage>=pageCount-1?'disabled':'')+'>Successiva</button></div></div>';
   grid.querySelector('[data-page-prev]')?.addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);draw();});
   grid.querySelector('[data-page-next]')?.addEventListener('click',()=>{currentPage=Math.min(pageCount-1,currentPage+1);draw();});
   grid.querySelectorAll('[data-download]').forEach(b=>b.onclick=async()=>{const record=rows.find(r=>String(r[item.key])===b.dataset.download);const {data,error}=await db.storage.from('orvex-documents').createSignedUrl(record.storage_path,60);if(error)toast(error.message);else window.open(data.signedUrl,'_blank','noopener');});
   grid.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>editMemberRole(b.dataset.role));
+  grid.querySelectorAll('[data-link-employee]').forEach(b=>b.onclick=async()=>{
+   const email=prompt('Inserisci l’email esatta dell’utente già presente nel workspace:');
+   if(!email||!email.trim())return;
+   b.disabled=true;
+   const {error}=await db.rpc('link_employee_account',{p_employee_id:b.dataset.linkEmployee,p_email:email.trim()});
+   if(error){toast(error.message);b.disabled=false;return;}
+   toast('Account collegato al profilo dipendente.');
+   await refresh(page);
+  });
   grid.querySelectorAll('[data-remove-member]').forEach(b=>b.onclick=async()=>{if(!confirm('Rimuovere questo membro dal workspace? Le sessioni esistenti non vengono automaticamente revocate.'))return;const target=rows.find(r=>String(r.id)===b.dataset.removeMember);const {error}=await db.rpc('remove_organization_member',{p_member_id:b.dataset.removeMember});if(error)toast(error.message);else if(target?.user_id===user.id){await db.auth.signOut();location.reload();}else{toast('Membro rimosso dal workspace.');await refresh(page);}});
   grid.querySelectorAll('[data-convert]').forEach(b=>b.onclick=async()=>{if(!confirm('Convertire il preventivo accettato in un ordine di vendita?'))return;const {data,error}=await db.rpc('create_sales_order_from_quote',{p_quote_id:b.dataset.convert});if(error)toast(error.message);else{toast('Ordine creato: '+data);await refresh(page);}});
   grid.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=async()=>{if(!confirm('Confermare questo ordine? Le righe non saranno più modificabili.'))return;const {error}=await db.rpc('confirm_sales_order',{p_order_id:b.dataset.confirm});if(error)toast(error.message);else{toast('Ordine confermato.');await refresh(page);}});
@@ -469,6 +478,72 @@ async function renderReports(){
  $('#report-refresh').onclick=load;
  await load();
 }
+async function renderLeaveRequests(host){
+ const box=document.createElement('div');
+ box.className='orvcard';
+ box.innerHTML='<div class="orvhead"><div><h2>Ferie e permessi</h2><p>Richieste del personale con approvazione tracciata e accesso per workspace.</p></div><div class="orvhead-actions"><button class="btn primary" type="button" data-new-leave>＋ Nuova richiesta</button></div></div><div data-leave-grid><div class="orvempty">Caricamento richieste…</div></div>';
+ host.appendChild(box);
+ const grid=box.querySelector('[data-leave-grid]');
+ box.querySelector('[data-new-leave]').onclick=()=>openLeaveRequestForm();
+ const {data,error}=await db.from('employee_leave_requests')
+  .select('id,employee_name,leave_type,start_date,end_date,reason,status,decision_note,created_at,requested_by')
+  .eq('organization_id',org.id)
+  .order('created_at',{ascending:false})
+  .limit(200);
+ if(error){grid.innerHTML='<div class="orvempty">Richieste non disponibili: '+esc(error.message)+'</div>';return;}
+ const rows=data||[];
+ if(!rows.length){grid.innerHTML='<div class="orvempty">Nessuna richiesta presente. I dipendenti collegati al proprio account possono inviare la prima richiesta.</div>';return;}
+ const types={annual:'Ferie',sick:'Malattia',parental:'Congedo parentale',unpaid:'Permesso non retribuito',other:'Altro'};
+ const reviewers=['owner','admin','manager','hr'].includes(role);
+ grid.innerHTML='<div class="orvwrap"><table class="orvtable"><thead><tr><th>Dipendente</th><th>Tipo</th><th>Dal</th><th>Al</th><th>Stato</th><th>Note</th><th>Azioni</th></tr></thead><tbody>'+rows.map(r=>{
+  const statusClass=r.status==='approved'?'good':r.status==='pending'?'warn':r.status==='rejected'?'bad':'';
+  const actions=(reviewers&&r.status==='pending'?'<button type="button" data-leave-review="approved" data-id="'+esc(r.id)+'">Approva</button><button type="button" data-leave-review="rejected" data-id="'+esc(r.id)+'">Respingi</button>':'')+(r.requested_by===user.id&&r.status==='pending'?'<button type="button" data-leave-cancel="'+esc(r.id)+'">Annulla</button>':'');
+  return '<tr><td><strong>'+esc(r.employee_name)+'</strong></td><td>'+esc(types[r.leave_type]||r.leave_type)+'</td><td>'+esc(dateFmt(r.start_date))+'</td><td>'+esc(dateFmt(r.end_date))+'</td><td><span class="status '+statusClass+'">'+esc(labels[r.status]||r.status)+'</span></td><td>'+esc(r.decision_note||r.reason||'—')+'</td><td>'+(actions||'—')+'</td></tr>';
+ }).join('')+'</tbody></table></div><p class="toolbar-note" style="margin-top:10px">Mostrate fino a 200 richieste recenti. Le richieste dei dipendenti sono visibili solo al richiedente e ai responsabili autorizzati.</p>';
+ grid.querySelectorAll('[data-leave-review]').forEach(btn=>btn.onclick=async()=>{
+  const decision=btn.dataset.leaveReview;
+  if(!confirm(decision==='approved'?'Confermare l’approvazione della richiesta?':'Confermare il rifiuto della richiesta?'))return;
+  const note=prompt(decision==='approved'?'Nota di approvazione (facoltativa):':'Motivo del rifiuto (facoltativo):','');
+  if(note===null)return;
+  btn.disabled=true;
+  const {error}=await db.rpc('review_employee_leave_request',{p_request_id:btn.dataset.id,p_decision:decision,p_note:note.trim()||null});
+  if(error){toast(error.message);btn.disabled=false;return;}
+  toast(decision==='approved'?'Richiesta approvata.':'Richiesta respinta.');
+  await refresh(page);
+ });
+ grid.querySelectorAll('[data-leave-cancel]').forEach(btn=>btn.onclick=async()=>{
+  if(!confirm('Annullare questa richiesta ancora in attesa?'))return;
+  btn.disabled=true;
+  const {error}=await db.rpc('cancel_employee_leave_request',{p_request_id:btn.dataset.leaveCancel});
+  if(error){toast(error.message);btn.disabled=false;return;}
+  toast('Richiesta annullata.');
+  await refresh(page);
+ });
+}
+function openLeaveRequestForm(){
+ const back=document.createElement('div');
+ back.className='modal-back';
+ back.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="leave-title"><h2 id="leave-title">Nuova richiesta ferie o permesso</h2><p class="hint">La richiesta sarà associata al profilo dipendente collegato al tuo account. Non inserire dettagli sanitari sensibili nel campo note.</p><form id="leave-form"><div class="form-grid"><div class="form-field"><label for="leave-type">Tipo richiesta</label><select id="leave-type" required><option value="annual">Ferie</option><option value="sick">Malattia</option><option value="parental">Congedo parentale</option><option value="unpaid">Permesso non retribuito</option><option value="other">Altro</option></select></div><div class="form-field"><label for="leave-start">Dal</label><input id="leave-start" type="date" required></div><div class="form-field"><label for="leave-end">Al</label><input id="leave-end" type="date" required></div><div class="form-field full"><label for="leave-reason">Nota per il responsabile (facoltativa)</label><textarea id="leave-reason" maxlength="1000" placeholder="Aggiungi una nota organizzativa, senza dati sanitari."></textarea></div></div><div class="error" id="leave-error" role="alert"></div><div class="modal-foot"><button class="btn" type="button" data-leave-close>Annulla</button><button class="btn primary" type="submit">Invia richiesta</button></div></form></div>';
+ document.body.appendChild(back);
+ back.querySelector('[data-leave-close]').onclick=()=>back.remove();
+ back.addEventListener('click',e=>{if(e.target===back)back.remove();});
+ back.querySelector('#leave-form').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  const start=form.querySelector('#leave-start').value,end=form.querySelector('#leave-end').value;
+  const error=back.querySelector('#leave-error');
+  if(!start||!end||end<start){error.textContent='Controlla l’intervallo delle date.';return;}
+  button.disabled=true;button.textContent='Invio…';error.textContent='';
+  const {error:rpcError}=await db.rpc('submit_employee_leave_request',{
+   p_leave_type:form.querySelector('#leave-type').value,
+   p_start_date:start,p_end_date:end,
+   p_reason:form.querySelector('#leave-reason').value.trim()||null
+  });
+  if(rpcError){error.textContent=rpcError.message;button.disabled=false;button.textContent='Invia richiesta';return;}
+  back.remove();toast('Richiesta inviata ai responsabili.');
+  await refresh(page);
+ };
+}
 async function refresh(id){
  if(id==='overview'){await renderOverview();return;}
  if(id==='reports'){await renderReports();return;}
@@ -477,6 +552,7 @@ async function refresh(id){
  const host=$('#'+id);host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX WORKSPACE</div><h1 class="h1">'+esc(def.title)+'</h1><div class="sub">'+esc(def.desc)+'</div></div><div class="module-grid" id="grid-'+id+'"></div>';
  const grid=$('#grid-'+id);
  for(const item of def.items){const box=document.createElement('div');grid.appendChild(box);try{await renderConfig(item,box);}catch(e){box.innerHTML='<div class="orvcard"><h2>'+esc(item.title)+'</h2><div class="error">'+esc(e.message)+'</div></div>';}}
+ if(['workflow','hr'].includes(id))await renderLeaveRequests(grid);
 }
 function renderPlatformConsole(){
  const host=$('#platform');

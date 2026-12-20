@@ -75,6 +75,19 @@ Finance provides operational income/expense records, invoice workflow records an
 
 **Important:** these records are not a substitute for statutory accounting or Italian electronic invoicing. ORVEX does not currently provide SDI/XML transmission or certify tax compliance.
 
+## HR: ferie e permessi
+
+The HR and Workflow areas include an employee leave-request process.
+
+1. HR creates the employee profile, then uses **Collega account** on that employee row and enters the exact email of an existing workspace member. Invite the person to the workspace first if they are not yet a member.
+2. Open **Approvazioni e workflow** (or **Risorse umane**) and choose **Nuova richiesta**.
+3. Select the leave type and date range. Add only an organizational note; do not enter medical details or sensitive health information.
+4. The request is routed to authorized workspace reviewers (owner, admin, manager or HR).
+5. A reviewer approves or rejects the pending request. The decision is recorded in the audit log and a notification is sent to the requester.
+6. The requester can cancel their own request while it is still pending.
+
+The workflow records requests and decisions; it does not calculate contractual leave balances, public holidays, collective-agreement entitlements, payroll or statutory absence reporting. Those require company-specific rules and professional review.
+
 ## Documents and approvals
 
 Upload business documents only after confirming that the workspace and private storage permissions are configured. Use the application's signed download flow. Approval requests should be submitted to the appropriate manager; the decision and notification are recorded in the workspace.
