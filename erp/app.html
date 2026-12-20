@@ -27,7 +27,7 @@ main{padding:28px 32px 48px;max-width:1600px;margin:auto}.welcome{display:flex;j
 </style>
 </head>
 <body class="orvex-lock">
-<aside class="sidebar">
+<aside class="sidebar" role="navigation" aria-label="Navigazione principale">
  <div class="brand"><div class="brandmark">O</div><div class="brandname">ORVEX<small>ENTERPRISE SYSTEMS</small></div></div>
  <div class="nav-label">PANORAMICA</div>
  <button class="navitem active" data-page="overview"><span class="ni">▦</span><span>Dashboard</span></button>
@@ -46,7 +46,7 @@ main{padding:28px 32px 48px;max-width:1600px;margin:auto}.welcome{display:flex;j
  <div class="sidebottom"><div class="nav-label">SISTEMA</div><button class="navitem" data-page="admin"><span class="ni">⚙</span><span>Utenti e impostazioni</span></button><button class="navitem" data-page="platform" hidden><span class="ni">◆</span><span>Console piattaforma</span></button></div>
 </aside>
 <div class="workspace">
-<header class="topbar"><div class="crumb">Workspace / <strong id="crumb">Dashboard</strong></div><div class="topright"><input class="search" id="search" placeholder="⌕  Cerca nel modulo..."><button class="iconbtn" id="notifyBtn" title="Notifiche">♧</button><div class="avatar" id="avatar">OR</div></div></header>
+<header class="topbar"><div class="crumb">Workspace / <strong id="crumb">Dashboard</strong></div><div class="topright"><input class="search" id="search" type="search" aria-label="Cerca nel modulo corrente" placeholder="⌕  Cerca nel modulo..."><button class="iconbtn" id="notifyBtn" type="button" aria-label="Apri notifiche" title="Notifiche">♧</button><div class="avatar" id="avatar">OR</div></div></header>
 <main>
 <section id="overview" class="modulepage active"><div id="overview-content"></div></section>
 <section id="reports" class="modulepage"></section>
@@ -61,6 +61,6 @@ main{padding:28px 32px 48px;max-width:1600px;margin:auto}.welcome{display:flex;j
 <section id="admin" class="modulepage"></section>
 <section id="platform" class="modulepage"></section>
 </main></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script type="module" src="./app.js?v=20261220-reports-05"></script>
 </body></html>
