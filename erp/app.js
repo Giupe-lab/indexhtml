@@ -139,9 +139,16 @@ function navigate(id){
  $('#crumb').textContent=pageTitles[id]||id;$('#search').value='';filter='';refresh(id).catch(e=>toast(e.message||'Errore caricamento dati.'));
 }
 async function fetchRows(table,order='created_at'){
- let q=db.from(table).select('*').eq('organization_id',org.id);
- if(order)q=q.order(order,{ascending:false,nullsFirst:false});
- const {data,error}=await q.limit(500);if(error)throw error;return data||[];
+ const pageSize=1000,all=[];
+ for(let offset=0; ;offset+=pageSize){
+  let q=db.from(table).select('*').eq('organization_id',org.id);
+  if(order)q=q.order(order,{ascending:false,nullsFirst:false});
+  const {data,error}=await q.range(offset,offset+pageSize-1);
+  if(error)throw error;
+  const batch=data||[];all.push(...batch);
+  if(batch.length<pageSize)break;
+ }
+ return all;
 }
 async function safeRows(table,order='created_at'){try{return {rows:await fetchRows(table,order),error:null};}catch(e){return {error:e.message,rows:[]};}}
 function fmtCell(key,value){
@@ -156,7 +163,7 @@ function fmtCell(key,value){
 async function relationLabels(item){
  const relations=[...new Map(item.cols.filter(c=>typeof c==='object'&&c.relation).map(c=>[c.relation.table,c.relation])).values()];
  const map={};
- for(const r of relations){const {data,error}=await db.from(r.table).select('id,'+r.label).eq('organization_id',org.id).limit(500);if(!error)map[r.table]=Object.fromEntries((data||[]).map(x=>[x.id,x[r.label]]));}
+ for(const r of relations){const data=await fetchRows(r.table,null);map[r.table]=Object.fromEntries(data.map(x=>[x.id,x[r.label]]));}
  return map;
 }
 async function renderConfig(item,host){
@@ -208,9 +215,8 @@ async function openEditor(item,row,onDone){
  for(const f of item.fields){
   let value=row?.[f.name]??'';
   if(f.type==='relation'){
-   const {data,error}=await db.from(f.relation.table).select('id,'+f.relation.label).eq('organization_id',org.id).limit(500);
-   if(error){toast(error.message);return;}
-   inputs.push('<div class="form-field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><select name="'+f.name+'" '+(f.required?'required':'')+'><option value="">— Seleziona —</option>'+(data||[]).map(x=>'<option value="'+esc(x.id)+'" '+(value===x.id?'selected':'')+'>'+esc(x[f.relation.label])+'</option>').join('')+'</select></div>');
+   let data;try{data=await fetchRows(f.relation.table,null);}catch(error){toast(error.message);return;}
+   inputs.push('<div class="form-field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><select name="'+f.name+'" '+(f.required?'required':'')+'><option value="">— Seleziona —</option>'+data.map(x=>'<option value="'+esc(x.id)+'" '+(value===x.id?'selected':'')+'>'+esc(x[f.relation.label])+'</option>').join('')+'</select></div>');
   }else if(f.type==='select'){
    inputs.push('<div class="form-field"><label>'+esc(f.label)+(f.required?' *':'')+'</label><select name="'+f.name+'" '+(f.required?'required':'')+'><option value="">— Seleziona —</option>'+f.options.map(x=>'<option value="'+x+'" '+(value===x?'selected':'')+'>'+esc(labels[x]||x)+'</option>').join('')+'</select></div>');
   }else if(f.type==='textarea'){
