@@ -68,7 +68,8 @@ jobs:
             END IF;
             IF to_regprocedure('public.submit_employee_leave_request(text,date,date,text)') IS NULL
                OR to_regprocedure('public.review_employee_leave_request(uuid,text,text)') IS NULL
-               OR to_regprocedure('public.cancel_employee_leave_request(uuid)') IS NULL THEN
+               OR to_regprocedure('public.cancel_employee_leave_request(uuid)') IS NULL
+               OR to_regprocedure('public.link_employee_account(uuid,text)') IS NULL THEN
               RAISE EXCEPTION 'Employee leave request RPC workflow is incomplete';
             END IF;
             IF NOT (SELECT rowsecurity FROM pg_tables WHERE schemaname='public' AND tablename='employee_leave_requests') THEN
