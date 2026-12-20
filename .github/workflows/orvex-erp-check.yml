@@ -51,8 +51,8 @@ jobs:
             SELECT count(*) INTO v_rls_tables
             FROM pg_tables
             WHERE schemaname = 'public' AND rowsecurity;
-            IF v_rls_tables <> 30 THEN
-              RAISE EXCEPTION 'Expected RLS on 30 public tables, found %', v_rls_tables;
+            IF v_rls_tables <> 31 THEN
+              RAISE EXCEPTION 'Expected RLS on 31 public tables, found %', v_rls_tables;
             END IF;
             IF NOT EXISTS (
               SELECT 1 FROM storage.buckets
@@ -62,6 +62,17 @@ jobs:
             END IF;
             IF to_regprocedure('public.create_organization(text)') IS NULL THEN
               RAISE EXCEPTION 'Workspace bootstrap function is missing';
+            END IF;
+            IF to_regclass('public.employee_leave_requests') IS NULL THEN
+              RAISE EXCEPTION 'Employee leave request table is missing';
+            END IF;
+            IF to_regprocedure('public.submit_employee_leave_request(text,date,date,text)') IS NULL
+               OR to_regprocedure('public.review_employee_leave_request(uuid,text,text)') IS NULL
+               OR to_regprocedure('public.cancel_employee_leave_request(uuid)') IS NULL THEN
+              RAISE EXCEPTION 'Employee leave request RPC workflow is incomplete';
+            END IF;
+            IF NOT (SELECT rowsecurity FROM pg_tables WHERE schemaname='public' AND tablename='employee_leave_requests') THEN
+              RAISE EXCEPTION 'Employee leave request RLS is not enabled';
             END IF;
           END $$;
           SQL
