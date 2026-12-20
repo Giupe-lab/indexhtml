@@ -134,6 +134,7 @@ const leaveMarkers = [
   'submit_employee_leave_request',
   'review_employee_leave_request',
   'cancel_employee_leave_request',
+  'link_employee_account',
   'employee_leave_select',
   'private.has_org_role'
 ];
@@ -146,6 +147,8 @@ const leaveUiMarkers = [
   'submit_employee_leave_request',
   'review_employee_leave_request',
   'cancel_employee_leave_request',
+  'link_employee_account',
+  'data-link-employee',
   "if(['workflow','hr'].includes(id))await renderLeaveRequests(grid);"
 ];
 for (const marker of leaveUiMarkers) {
