@@ -95,6 +95,11 @@ else pass('Authenticated application is isolated at app.html');
 
 
 
+
+const labelledNavButtons = [...html.matchAll(/<button class="navitem(?: active)?" data-page="([^"]+)" aria-label="([^"]+)"/g)];
+if (labelledNavButtons.length !== uniqueNav.length || labelledNavButtons.some(([, page, label]) => !label.trim() || !uniqueNav.includes(page))) fail('one or more sidebar destinations lack an accessible name');
+else pass('Every sidebar destination has an accessible name, including the compact mobile navigation');
+
 const accessibilityMarkers = [
   'role="navigation" aria-label="Navigazione principale"',
   'aria-label="Cerca nel modulo corrente"',
