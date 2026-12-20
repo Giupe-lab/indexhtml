@@ -270,7 +270,7 @@ async function importCsv(item,existingRows){
      const h=parsed.headers.find((header,i)=>mapped[i]?.name===f.name);
      if(!h)return;
      let v=record[h];
-     if(v===''){if(f.required)errors.push(f.label+' obbligatorio');else value[f.name]=null;return;}
+     if(v===''){if(f.required)errors.push(f.label+' obbligatorio');return;}
      if(f.type==='relation'){errors.push(f.label+': importa prima i record collegati e selezionali manualmente');return;}
      if(f.type==='number'){v=Number(v.replace(',','.'));if(!Number.isFinite(v))errors.push(f.label+': numero non valido');else value[f.name]=v;}
      else if(f.type==='boolean'){const flag=v.toLowerCase();if(['true','1','si','sì','yes'].includes(flag))value[f.name]=true;else if(['false','0','no'].includes(flag))value[f.name]=false;else errors.push(f.label+': usa sì/no o true/false');}
