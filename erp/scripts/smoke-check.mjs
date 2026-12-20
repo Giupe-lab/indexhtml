@@ -130,7 +130,7 @@ else if (auditMarkers.every((marker) => securityAudit.includes(marker))) pass('C
 
 const leaveMigration = readFileSync('erp/database/migrations/20261220190000_employee_leave_requests.sql', 'utf8');
 const migrationIndex = readFileSync('erp/database/migrations/README.md', 'utf8');
-if (!migrationIndex.includes('39. `20261220190000_employee_leave_requests.sql`')) fail('database migration README does not list the HR leave migration');
+if (!migrationIndex.includes('38. `20261220190000_employee_leave_requests.sql`')) fail('database migration README does not list the HR leave migration');
 
 const leaveMarkers = [
   'employee_leave_requests',
