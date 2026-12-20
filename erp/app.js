@@ -493,6 +493,7 @@ async function renderLeaveRequests(host){
  }).join('')+'</tbody></table></div><p class="toolbar-note" style="margin-top:10px">Mostrate fino a 200 richieste recenti. Le richieste dei dipendenti sono visibili solo al richiedente e ai responsabili autorizzati.</p>';
  grid.querySelectorAll('[data-leave-review]').forEach(btn=>btn.onclick=async()=>{
   const decision=btn.dataset.leaveReview;
+  if(!confirm(decision==='approved'?'Confermare l’approvazione della richiesta?':'Confermare il rifiuto della richiesta?'))return;
   const note=prompt(decision==='approved'?'Nota di approvazione (facoltativa):':'Motivo del rifiuto (facoltativo):','');
   if(note===null)return;
   btn.disabled=true;
