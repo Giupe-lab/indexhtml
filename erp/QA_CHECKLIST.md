@@ -7,6 +7,7 @@ This checklist is the required manual acceptance suite before external customer 
 - [x] Public interactive demo created as a separate read-only page; all metrics and sample entities are explicitly fictional and do not touch tenant data.
 - [x] 2026-12-20: after Supabase project restoration, the user confirmed the live application opens, authentication works and the application was manually checked successfully. This confirms the recovery/login path only; it does not mark the remaining role, invitation, storage or cross-tenant browser tests complete.
 - [x] Public product landing page added with module overview, SEO/social metadata and links to demo and app; automated smoke check verifies the landing links.
+- [x] Customer-first product presentation expanded with verified module workflows, buyer setup requirements, optional-integration policy, explicit exclusions (including Stripe/SDI/payroll/POS), and unchanged $21 Codester price; smoke checks guard the disclosures and keep the legacy landing route synchronized.
 - [x] 2026-12-20: authenticated app navigation destinations have explicit accessible names; module search and notifications have labels; toast feedback uses a polite live status region. Static smoke checks guard these controls.
 - [x] Demo entry point linked from the sign-in screen; static smoke check verifies the disclosure.
 - [x] Approval-request reads require active organization membership, including when the requester is reading their own request; migration is applied and guarded by CI.
