@@ -266,7 +266,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private
-as $
+as $$
 declare
   v_employee public.employees%rowtype;
   v_target_user uuid;
@@ -332,7 +332,7 @@ begin
 
   return v_target_user;
 end;
-$;
+$$;
 
 revoke all on function public.submit_employee_leave_request(text,date,date,text) from public, anon;
 revoke all on function public.review_employee_leave_request(uuid,text,text) from public, anon;
