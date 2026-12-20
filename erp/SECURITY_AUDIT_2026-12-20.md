@@ -8,12 +8,13 @@
 
 - Supabase project status: `ACTIVE_HEALTHY`.
 - Region: EU West (Ireland).
-- GitHub Actions workflow `ORVEX ERP checks`: successful for commit `951868b6f1afcd996df7cee18e1f43ff65a20dc4` (run `50626534968`).
-- PostgreSQL catalogue query: 30 public application tables; all 30 have Row Level Security enabled.
-- PostgreSQL catalogue query: 117 policies on public tables.
+- GitHub Actions workflow `ORVEX ERP checks`: successful for the HR release source commit `9d17513e7a30b2c88166c09df6334b221453ce82` (PR run `50665996029`); the post-merge workflow is running separately.
+- PostgreSQL catalogue query: 31 public application tables; all 31 have Row Level Security enabled.
+- PostgreSQL catalogue query: 118 policies on public tables.
 - Policy review query: no public table policy with an unconditional `USING (true)` or `WITH CHECK (true)`; no policy targets `anon`.
 - Grants query: no direct `anon` table grants on public tables.
-- Function review: no application-owned public function was found executable by `anon`. The advisor's public-extension warning is associated with `btree_gist`, installed in `public` and owned by the Supabase-managed `supabase_admin` role; do not treat extension-owned helper functions as ORVEX RPC endpoints.
+- Function review: no application-owned public function was found executable by `anon`. The four new HR RPCs are `SECURITY DEFINER`, granted to `authenticated`, and have no `anon`/`PUBLIC` execute grant. The 376 catalogue-level `anon` execute privileges returned by the broad query belong to extension-owned functions, not application RPCs. The advisor's public-extension warning is associated with `btree_gist`, installed in `public` and owned by the Supabase-managed `supabase_admin` role; do not treat extension-owned helper functions as ORVEX RPC endpoints.
+- HR leave workflow: `employee_leave_requests` has RLS enabled and one workspace-scoped SELECT policy; direct `anon` table grants are zero. The four authenticated RPCs handle account linking, employee-bound submission, manager/HR review, and requester cancellation. Requests include overlap protection, audit entries and notifications. Browser acceptance and cross-workspace role tests remain open.
 - Existing database regression tests documented in `QA_CHECKLIST.md` cover tenant separation, cross-tenant read/write rejection, approval membership revocation, inventory cost valuation, and workspace provisioning. These are SQL-level tests, not complete browser end-to-end tests.
 
 ## Current Supabase advisor findings
@@ -51,7 +52,7 @@ The following must be completed before unrestricted customer onboarding:
 1. Close the browser/API acceptance suite and release gates before adding more high-risk workflows.
 2. Improve large-dataset performance with measured server-side filtering/pagination and export jobs; current list views load tenant records in pages from the API and paginate the retrieved set in the browser.
 3. Add a customer-facing portal only with dedicated tenant-scoped policies, invitation/identity model and separate acceptance tests.
-4. Add HR attendance/leave, POS and fixed-assets only after their data model, permissions, audit trail and transactional workflows are designed and tested.
+4. Add HR attendance/payroll, POS and fixed-assets only after their data model, permissions, audit trail and transactional workflows are designed and tested.
 5. Keep the Codester list price unchanged at **$21** while increasing verified product value and documentation quality.
 
 ## Integrity note
