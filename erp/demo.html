@@ -122,6 +122,15 @@ document.getElementById('clientSearch').addEventListener('input',e=>renderClient
       window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
   },true);
+  // Track meaningful demo controls without collecting form values or user-entered text.
+  document.addEventListener('click',function(event){
+    var control=event.target.closest&&event.target.closest('button,[role="button"],[role="tab"]');
+    if(!control||!window.gtag)return;
+    if(control.closest('#nx-consent')||control.id==='nx-cookie-settings')return;
+    var controlId=control.id||control.getAttribute('data-action')||control.getAttribute('aria-label');
+    if(!controlId)return;
+    window.gtag('event','demo_action',{product:PRODUCT,control_id:String(controlId).slice(0,80),control_role:control.getAttribute('role')||'button',transport_type:'beacon'});
+  },true);
 })();
 </script>
 <!-- End Google Analytics 4 -->
