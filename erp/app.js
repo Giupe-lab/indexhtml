@@ -469,6 +469,71 @@ async function renderReports(){
  $('#report-refresh').onclick=load;
  await load();
 }
+async function renderLeaveRequests(host){
+ const box=document.createElement('div');
+ box.className='orvcard';
+ box.innerHTML='<div class="orvhead"><div><h2>Ferie e permessi</h2><p>Richieste del personale con approvazione tracciata e accesso per workspace.</p></div><div class="orvhead-actions"><button class="btn primary" type="button" data-new-leave>＋ Nuova richiesta</button></div></div><div data-leave-grid><div class="orvempty">Caricamento richieste…</div></div>';
+ host.appendChild(box);
+ const grid=box.querySelector('[data-leave-grid]');
+ box.querySelector('[data-new-leave]').onclick=()=>openLeaveRequestForm();
+ const {data,error}=await db.from('employee_leave_requests')
+  .select('id,employee_name,leave_type,start_date,end_date,reason,status,decision_note,created_at,requested_by')
+  .eq('organization_id',org.id)
+  .order('created_at',{ascending:false})
+  .limit(200);
+ if(error){grid.innerHTML='<div class="orvempty">Richieste non disponibili: '+esc(error.message)+'</div>';return;}
+ const rows=data||[];
+ if(!rows.length){grid.innerHTML='<div class="orvempty">Nessuna richiesta presente. I dipendenti collegati al proprio account possono inviare la prima richiesta.</div>';return;}
+ const types={annual:'Ferie',sick:'Malattia',parental:'Congedo parentale',unpaid:'Permesso non retribuito',other:'Altro'};
+ const reviewers=['owner','admin','manager','hr'].includes(role);
+ grid.innerHTML='<div class="orvwrap"><table class="orvtable"><thead><tr><th>Dipendente</th><th>Tipo</th><th>Dal</th><th>Al</th><th>Stato</th><th>Note</th><th>Azioni</th></tr></thead><tbody>'+rows.map(r=>{
+  const statusClass=r.status==='approved'?'good':r.status==='pending'?'warn':r.status==='rejected'?'bad':'';
+  const actions=(reviewers&&r.status==='pending'?'<button type="button" data-leave-review="approved" data-id="'+esc(r.id)+'">Approva</button><button type="button" data-leave-review="rejected" data-id="'+esc(r.id)+'">Respingi</button>':'')+(r.requested_by===user.id&&r.status==='pending'?'<button type="button" data-leave-cancel="'+esc(r.id)+'">Annulla</button>':'');
+  return '<tr><td><strong>'+esc(r.employee_name)+'</strong></td><td>'+esc(types[r.leave_type]||r.leave_type)+'</td><td>'+esc(dateFmt(r.start_date))+'</td><td>'+esc(dateFmt(r.end_date))+'</td><td><span class="status '+statusClass+'">'+esc(labels[r.status]||r.status)+'</span></td><td>'+esc(r.decision_note||r.reason||'—')+'</td><td>'+(actions||'—')+'</td></tr>';
+ }).join('')+'</tbody></table></div><p class="toolbar-note" style="margin-top:10px">Mostrate fino a 200 richieste recenti. Le richieste dei dipendenti sono visibili solo al richiedente e ai responsabili autorizzati.</p>';
+ grid.querySelectorAll('[data-leave-review]').forEach(btn=>btn.onclick=async()=>{
+  const decision=btn.dataset.leaveReview;
+  const note=prompt(decision==='approved'?'Nota di approvazione (facoltativa):':'Motivo del rifiuto (facoltativo):','');
+  if(note===null)return;
+  btn.disabled=true;
+  const {error}=await db.rpc('review_employee_leave_request',{p_request_id:btn.dataset.id,p_decision:decision,p_note:note.trim()||null});
+  if(error){toast(error.message);btn.disabled=false;return;}
+  toast(decision==='approved'?'Richiesta approvata.':'Richiesta respinta.');
+  await refresh(page);
+ });
+ grid.querySelectorAll('[data-leave-cancel]').forEach(btn=>btn.onclick=async()=>{
+  if(!confirm('Annullare questa richiesta ancora in attesa?'))return;
+  btn.disabled=true;
+  const {error}=await db.rpc('cancel_employee_leave_request',{p_request_id:btn.dataset.leaveCancel});
+  if(error){toast(error.message);btn.disabled=false;return;}
+  toast('Richiesta annullata.');
+  await refresh(page);
+ });
+}
+function openLeaveRequestForm(){
+ const back=document.createElement('div');
+ back.className='modal-back';
+ back.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="leave-title"><h2 id="leave-title">Nuova richiesta ferie o permesso</h2><p class="hint">La richiesta sarà associata al profilo dipendente collegato al tuo account. Non inserire dettagli sanitari sensibili nel campo note.</p><form id="leave-form"><div class="form-grid"><div class="form-field"><label for="leave-type">Tipo richiesta</label><select id="leave-type" required><option value="annual">Ferie</option><option value="sick">Malattia</option><option value="parental">Congedo parentale</option><option value="unpaid">Permesso non retribuito</option><option value="other">Altro</option></select></div><div class="form-field"><label for="leave-start">Dal</label><input id="leave-start" type="date" required></div><div class="form-field"><label for="leave-end">Al</label><input id="leave-end" type="date" required></div><div class="form-field full"><label for="leave-reason">Nota per il responsabile (facoltativa)</label><textarea id="leave-reason" maxlength="1000" placeholder="Aggiungi una nota organizzativa, senza dati sanitari."></textarea></div></div><div class="error" id="leave-error" role="alert"></div><div class="modal-foot"><button class="btn" type="button" data-leave-close>Annulla</button><button class="btn primary" type="submit">Invia richiesta</button></div></form></div>';
+ document.body.appendChild(back);
+ back.querySelector('[data-leave-close]').onclick=()=>back.remove();
+ back.addEventListener('click',e=>{if(e.target===back)back.remove();});
+ back.querySelector('#leave-form').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+  const start=form.querySelector('#leave-start').value,end=form.querySelector('#leave-end').value;
+  const error=back.querySelector('#leave-error');
+  if(!start||!end||end<start){error.textContent='Controlla l’intervallo delle date.';return;}
+  button.disabled=true;button.textContent='Invio…';error.textContent='';
+  const {error:rpcError}=await db.rpc('submit_employee_leave_request',{
+   p_leave_type:form.querySelector('#leave-type').value,
+   p_start_date:start,p_end_date:end,
+   p_reason:form.querySelector('#leave-reason').value.trim()||null
+  });
+  if(rpcError){error.textContent=rpcError.message;button.disabled=false;button.textContent='Invia richiesta';return;}
+  back.remove();toast('Richiesta inviata ai responsabili.');
+  await refresh(page);
+ };
+}
 async function refresh(id){
  if(id==='overview'){await renderOverview();return;}
  if(id==='reports'){await renderReports();return;}
@@ -477,6 +542,7 @@ async function refresh(id){
  const host=$('#'+id);host.innerHTML='<div class="module-intro"><div class="eyebrow">ORVEX WORKSPACE</div><h1 class="h1">'+esc(def.title)+'</h1><div class="sub">'+esc(def.desc)+'</div></div><div class="module-grid" id="grid-'+id+'"></div>';
  const grid=$('#grid-'+id);
  for(const item of def.items){const box=document.createElement('div');grid.appendChild(box);try{await renderConfig(item,box);}catch(e){box.innerHTML='<div class="orvcard"><h2>'+esc(item.title)+'</h2><div class="error">'+esc(e.message)+'</div></div>';}}
+ if(['workflow','hr'].includes(id))await renderLeaveRequests(grid);
 }
 function renderPlatformConsole(){
  const host=$('#platform');
