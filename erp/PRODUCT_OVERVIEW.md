@@ -1,7 +1,7 @@
 # ORVEX ERP — Product overview
 
 **Product:** ORVEX ERP — Enterprise Management Platform  
-**Current Codester price:** USD 21 (unchanged)  
+**Current Codester price:** USD 22 (unchanged)  
 **Product type:** self-hosted source-code package with a separate public demo  
 **Application:** https://giupe-lab.github.io/indexhtml/erp/app.html  
 **Product presentation:** https://giupe-lab.github.io/indexhtml/erp/  
@@ -87,4 +87,4 @@ Do not add an integration merely because it is popular. Start from the buyer's p
 5. Specify data access, permissions, audit trail, failure handling and rollback.
 6. Implement and test against acceptance criteria before describing it as available.
 
-**Commercial positioning:** keep the current Codester price at USD 21. Increase perceived value through reliable workflows, clear documentation, transparent scope and separately scoped implementation services.
+**Commercial positioning:** keep the current Codester price at USD 22. Increase perceived value through reliable workflows, clear documentation, transparent scope and separately scoped implementation services.
